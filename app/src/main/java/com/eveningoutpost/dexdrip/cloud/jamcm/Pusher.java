@@ -16,6 +16,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Base64;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.GcmListenerSvc;
 import com.eveningoutpost.dexdrip.JamListenerSvc;
@@ -121,7 +122,7 @@ public class Pusher {
     }
 
     public static boolean enabled() {
-        return Pref.getBoolean("use_xdrip_cloud_sync", false);
+        return BuildConfig.UPSTREAM_SERVICES && Pref.getBoolean("use_xdrip_cloud_sync", false);
     }
 
     public static boolean connected() {

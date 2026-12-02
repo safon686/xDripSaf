@@ -2,6 +2,7 @@ package com.eveningoutpost.dexdrip.cloud.backup;
 
 import androidx.annotation.Nullable;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.xdrip;
@@ -46,6 +47,7 @@ public class DriveManager {
     }
 
     public synchronized static DriveManager getInstance() {
+        if (!BuildConfig.UPSTREAM_SERVICES) return null; // callers already handle a missing account
         if (instance == null) {
             val lastAccount = GoogleSignIn.getLastSignedInAccount(xdrip.getAppContext());
             if (lastAccount == null) {

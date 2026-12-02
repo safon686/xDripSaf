@@ -10,6 +10,7 @@ import android.os.Message;
 import androidx.preference.PreferenceManager;
 import android.util.Log;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.GoogleDriveInterface;
 import com.eveningoutpost.dexdrip.cloud.jamcm.Pusher;
@@ -47,7 +48,7 @@ public class PlusSyncService extends Service {
             Log.d(TAG, "Already created");
             return;
         }
-        if (PreferenceManager.getDefaultSharedPreferences(context).getBoolean("disable_all_sync", false))
+        if (!BuildConfig.UPSTREAM_SERVICES || PreferenceManager.getDefaultSharedPreferences(context).getBoolean("disable_all_sync", false))
         {
             keeprunning=false;
             GcmActivity.cease_all_activity = true;

@@ -14,6 +14,7 @@ import androidx.databinding.ObservableField;
 import android.net.Uri;
 import android.os.Bundle;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.R;
@@ -61,6 +62,10 @@ public class BackupActivity extends BackupBaseActivity implements BackupStatus {
     }
 
     void selectAutomaticFile() {
+        if (!BuildConfig.UPSTREAM_SERVICES) {
+            status("Automatic Google Drive backup is not available in this build");
+            return;
+        }
         // If we are already signed in, give user option to change account/reset permissions
         if (isSignedIn() && hasNeededPermissions()) {
             final AlertDialog.Builder builder = new AlertDialog.Builder(this)

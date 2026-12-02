@@ -89,6 +89,10 @@ public class UpdateActivity extends BaseAppCompatActivity {
     }
 
     public static void checkForAnUpdate(final Context context, final boolean fromUi) {
+        if (!BuildConfig.UPSTREAM_SERVICES) {
+            if (fromUi) JoH.static_toast_long("Update check is not available in this build");
+            return;
+        }
         if (prefs == null) prefs = PreferenceManager.getDefaultSharedPreferences(context);
         if ((last_check_time != -1) && (!prefs.getBoolean(AUTO_UPDATE_PREFS_NAME, true))) return;
         String channel = prefs.getString("update_channel", "beta");

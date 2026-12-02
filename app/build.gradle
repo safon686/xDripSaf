@@ -39,6 +39,11 @@ repositories {
     }
 }
 
+// Upstream's online services are registered to upstream's application id: Firebase messaging and
+// the sync relay, crash reports, the update check, feedback and log upload, the settings exchange
+// and automatic Drive backup. They stay on only for that id.
+def upstreamServices = xdripApplicationId == 'com.eveningoutpost.dexdrip'
+
 android {
     compileSdk 36 // TODO centralize
 
@@ -76,6 +81,7 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         multiDexEnabled false
         resValue "string", "local_target_package", xdripApplicationId
+        buildConfigField "boolean", "UPSTREAM_SERVICES", upstreamServices.toString()
 
         manifestPlaceholders = ['appAuthRedirectScheme': 'xdrip',
                                 appId: applicationId
@@ -420,4 +426,7 @@ tasks.withType(Test) {
     }
 }
 
-apply plugin: 'com.google.gms.google-services'
+// google-services.json holds a client for upstream's application id only
+if (upstreamServices) {
+    apply plugin: 'com.google.gms.google-services'
+}

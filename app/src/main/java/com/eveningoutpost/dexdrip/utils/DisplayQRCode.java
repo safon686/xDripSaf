@@ -25,6 +25,7 @@ import android.util.Log;
 import android.view.View;
 
 import com.eveningoutpost.dexdrip.BaseAppCompatActivity;
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.cloud.nightlite.NightLiteEntry;
 import com.eveningoutpost.dexdrip.cloud.nightlite.NightLiteQR;
@@ -187,6 +188,10 @@ public class DisplayQRCode extends BaseAppCompatActivity {
     }
 
     public static synchronized void uploadBytes(byte[] result, final int callback_option) {
+        if (!BuildConfig.UPSTREAM_SERVICES) {
+            toast("Settings exchange through the server is not available in this build");
+            return;
+        }
         final PowerManager.WakeLock wl = JoH.getWakeLock("uploadBytes", 1200000);
         if ((result != null) && (result.length > 0)) {
             final byte[] mykey = CipherUtils.getRandomKey();

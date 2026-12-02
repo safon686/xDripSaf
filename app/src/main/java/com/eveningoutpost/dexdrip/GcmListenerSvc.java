@@ -469,7 +469,9 @@ public class GcmListenerSvc extends JamListenerSvc {
                     // Home.staticRefreshBGCharts();
                 } else if (action.equals("bfb")) {
                     final String bfb[] = payload.split("\\^");
-                    if (Pref.getString("dex_collection_method", "").equals("Follower")) {
+                    if (!BuildConfig.UPSTREAM_SERVICES) {
+                        Log.i(TAG, "Ignoring backfill location packet: upstream services are off in this build");
+                    } else if (Pref.getString("dex_collection_method", "").equals("Follower")) {
                         Log.i(TAG, "Processing backfill location packet as we are a follower");
                         staticKey = CipherUtils.hexToBytes(bfb[1]);
                         final Handler mainHandler = new Handler(getMainLooper());

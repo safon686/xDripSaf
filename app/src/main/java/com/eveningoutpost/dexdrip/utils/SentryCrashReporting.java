@@ -3,6 +3,7 @@ package com.eveningoutpost.dexdrip.utils;
 
 import android.app.Application;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 
@@ -19,6 +20,7 @@ public class SentryCrashReporting {
     private static final String DSN = getDsn();
     private static volatile boolean started = false;
     public synchronized static void start(Application app) {
+        if (!BuildConfig.UPSTREAM_SERVICES) return;
         try {
             if (started) {
                 UserError.Log.e(TAG, "Already started!");

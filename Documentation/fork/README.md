@@ -33,6 +33,28 @@ Platform changes that matter here:
   Since 2026-01-14 Google Play no longer installs watch faces of this kind, and newer watches do not
   accept them. They need the Watch Face Format. Complications are not affected.
 
+## Application id and upstream services
+
+- The application id is set in one place, `xdripApplicationId` in `gradle.properties`, and is
+  shared by the phone and watch apps. The default is upstream's `com.eveningoutpost.dexdrip`, and a
+  build with it behaves as upstream.
+- A build with another id installs next to xDrip+. Upstream's online services are registered to
+  upstream's id, so such a build turns them off (`BuildConfig.UPSTREAM_SERVICES` is false):
+
+| Service | Where it is turned off |
+|---|---|
+| Firebase messaging: sync between phones over Google, its relays (including the opt-in cloud sync), messages pushed by the upstream project; the `google-services` plugin is not applied | `GcmActivity`, `PlusSyncService`, `Pusher.enabled()`, `app/build.gradle` |
+| Crash reports (Sentry) | `SentryCrashReporting.start()` |
+| Update check | `UpdateActivity.checkForAnUpdate()` |
+| Feedback and log upload | `SendFeedBack` |
+| Settings exchange through the server (the "all settings" QR code, backfill for followers) | `DisplayQRCode.uploadBytes()`, `Preferences`, `GcmListenerSvc` |
+| Automatic Google Drive backup; backup to a file the user picks still works | `BackupActivity.selectAutomaticFile()`, `DriveManager.getInstance()` |
+
+- Nothing is removed. Each service is checked where it starts, so upstream changes merge as before.
+- Broadcasts stay the same in both builds: the `com.eveningoutpost.dexdrip.*` actions other apps
+  use. A sender that sets the package `com.eveningoutpost.dexdrip` reaches only a build with
+  upstream's id.
+
 ## One-minute readings
 
 - **Upstream setting.** "Libre 1-minute" (`libre_one_minute`, Advanced settings) sets a one-minute

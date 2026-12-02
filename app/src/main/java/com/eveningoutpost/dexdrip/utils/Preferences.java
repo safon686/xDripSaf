@@ -58,6 +58,7 @@ import com.bytehamster.lib.preferencesearch.SearchConfiguration;
 import com.bytehamster.lib.preferencesearch.SearchPreferenceResult;
 import com.bytehamster.lib.preferencesearch.SearchPreferenceResultListener;
 import com.eveningoutpost.dexdrip.BasePreferenceActivity;
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.NFCReaderX;
@@ -291,7 +292,9 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             Map<String, String> prefsmap = QRcodeUtils.decodeString(data);
             if (prefsmap != null) {
                 if (prefsmap.containsKey(getString(R.string.all_settings_wizard))) {
-                    if (prefsmap.containsKey(getString(R.string.wizard_key))
+                    if (!BuildConfig.UPSTREAM_SERVICES) {
+                        toast("Settings exchange through the server is not available in this build");
+                    } else if (prefsmap.containsKey(getString(R.string.wizard_key))
                             && prefsmap.containsKey(getString(R.string.wizard_uuid))) {
                         staticKey = CipherUtils.hexToBytes(prefsmap.get(getString(R.string.wizard_key)));
 

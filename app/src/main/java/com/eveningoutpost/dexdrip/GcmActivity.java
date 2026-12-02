@@ -239,7 +239,7 @@ public class GcmActivity extends FauxActivity {
 
     private static void checkCease() {
         if ((!cease_all_checked) && (!cease_all_activity)) {
-            cease_all_activity = Pref.getBooleanDefaultFalse("disable_all_sync");
+            cease_all_activity = !BuildConfig.UPSTREAM_SERVICES || Pref.getBooleanDefaultFalse("disable_all_sync");
             cease_all_checked = true;
         }
     }
@@ -898,7 +898,7 @@ public class GcmActivity extends FauxActivity {
     protected void onCreate(Bundle savedInstanceState) {
         try {
             super.onCreate(savedInstanceState);
-            if (Pref.getBooleanDefaultFalse("disable_all_sync")) {
+            if (!BuildConfig.UPSTREAM_SERVICES || Pref.getBooleanDefaultFalse("disable_all_sync")) {
                 cease_all_activity = true;
                 Log.d(TAG, "Sync services disabled");
             }

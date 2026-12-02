@@ -14,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.eveningoutpost.dexdrip.BaseAppCompatActivity;
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.watch.thinjam.BlueJayEntry;
@@ -49,6 +50,11 @@ public class SendFeedBack extends BaseAppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!BuildConfig.UPSTREAM_SERVICES) {
+            JoH.static_toast_long("Sending feedback and logs is not available in this build");
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_send_feed_back);
         send_url = getString(isNative() ? R.string.qserviceurl : R.string.wserviceurl) + "/joh-feedback";
 
