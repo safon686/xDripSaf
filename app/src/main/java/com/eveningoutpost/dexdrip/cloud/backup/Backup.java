@@ -16,6 +16,7 @@ import android.os.Build;
 import android.util.Pair;
 
 import com.activeandroid.Configuration;
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.R;
@@ -349,7 +350,7 @@ public class Backup {
         val s = new File(sourcePath);
         UserError.Log.d(TAG, "Processing final destination: " + s.getName());
         switch (s.getName()) {
-            case "com.eveningoutpost.dexdrip_preferences.xml":
+            case BuildConfig.APPLICATION_ID + "_preferences.xml":
                 moveIt(sourcePath, getPreferencesPath());
                 break;
             case "DexDrip.db":

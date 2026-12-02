@@ -72,7 +72,7 @@ public class BlueJayRemote {
         }
 
         // TODO set destination package
-        intent.setPackage("com.eveningoutpost.dexdrip");
+        intent.setPackage(getAppContext().getPackageName());
 
         intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
         getAppContext().sendBroadcast(intent);

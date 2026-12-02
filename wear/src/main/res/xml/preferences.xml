@@ -265,7 +265,7 @@
             <intent
                 android:action="android.intent.action.MAIN"
                 android:targetClass="com.eveningoutpost.dexdrip.UpdateActivity"
-                android:targetPackage="com.eveningoutpost.dexdrip" />
+                android:targetPackage="@string/local_target_package" />
         </Preference>
 
         <CheckBoxPreference

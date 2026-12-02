@@ -18,7 +18,6 @@ import android.util.Log;
 
 import androidx.databinding.ObservableField;
 
-import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.models.UserError;
@@ -187,7 +186,7 @@ public class NanoStatus {
 
     private static Class<?> getClassByName(final String name) {
         try {
-            return Class.forName(BuildConfig.APPLICATION_ID + name);
+            return Class.forName("com.eveningoutpost.dexdrip" + name);
         } catch (ClassNotFoundException e) {
             return null;
         }

@@ -59,7 +59,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.eveningoutpost.dexdrip"
+        applicationId xdripApplicationId
         minSdkVersion 26
         // increasing target SDK version can cause compatibility issues with Android 7+
         //noinspection ExpiredTargetSdkVersion
@@ -75,6 +75,7 @@ android {
         //vectorDrawables.useSupportLibrary = true // broken in newer gradle versions
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         multiDexEnabled false
+        resValue "string", "local_target_package", xdripApplicationId
 
         manifestPlaceholders = ['appAuthRedirectScheme': 'xdrip',
                                 appId: applicationId
