@@ -27,8 +27,12 @@ Platform changes that matter here:
 
 - **Target SDK 24.** Android 15 and later refuse to install an app that targets an SDK below 24.
   An app installed before the OS upgrade keeps working. Wear OS 6, for example One UI 8 Watch, is
-  built on Android 16, so the rule is expected to apply there as well; this is still to be
-  confirmed on a watch. Raising the watch app's target SDK is the first watch task.
+  built on Android 16. On a Wear OS 6.0 emulator, the watch app with target SDK 23 is refused with
+  `INSTALL_FAILED_DEPRECATED_SDK_VERSION`; this fork's watch app targets 24 and installs.
+- **Target SDK 28.** Android 16 still shows a warning that the app was built for an older version
+  of Android to any app that targets an SDK below 28. Reaching 28 means adapting the watch app to
+  the background execution limits and notification channels of Android 8 and the foreground service
+  permission of Android 9.
 - **Watch faces.** The watch faces in the wear module are built on the Wearable Support Library.
   Since 2026-01-14 Google Play no longer installs watch faces of this kind, and newer watches do not
   accept them. They need the Watch Face Format. Complications are not affected.

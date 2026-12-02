@@ -11,8 +11,10 @@ android {
     defaultConfig {
         applicationId xdripApplicationId
         minSdkVersion 21
+        // 24 is the lowest target SDK that Android 15 and later (Wear OS 6) allow to be installed;
+        // from 26 on, background execution limits apply, so go past 25 only together with that work
         //noinspection ExpiredTargetSdkVersion
-        targetSdkVersion 23
+        targetSdkVersion 24
         versionCode 1
         versionName generateVersionName()
         buildConfigField "int", "buildVersion", generateVersionNumberString()
