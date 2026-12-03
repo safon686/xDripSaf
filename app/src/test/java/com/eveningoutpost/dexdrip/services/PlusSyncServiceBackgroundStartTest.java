@@ -2,6 +2,7 @@ package com.eveningoutpost.dexdrip.services;
 
 import android.preference.PreferenceManager;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.RefusingContext;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
@@ -13,6 +14,7 @@ import org.junit.Test;
 import org.robolectric.RuntimeEnvironment;
 
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.Assume.assumeTrue;
 
 /**
  * Covers {@link PlusSyncService#startSyncService} when Android refuses the start.
@@ -63,6 +65,7 @@ public class PlusSyncServiceBackgroundStartTest extends RobolectricTestWithConfi
     /** The start is attempted against the sync service and the refusal stays inside the method. */
     @Test
     public void startSyncServiceAttemptsTheStartAndSwallowsTheRefusal() {
+        assumeTrue("needs upstream's online services", BuildConfig.UPSTREAM_SERVICES);
         // :: Act
         PlusSyncService.startSyncService(refusing, "test");
 
@@ -76,6 +79,7 @@ public class PlusSyncServiceBackgroundStartTest extends RobolectricTestWithConfi
     /** A refused start must leave nothing latched behind that would block the attempt after it. */
     @Test
     public void aRefusedStartDoesNotStopTheNextOne() {
+        assumeTrue("needs upstream's online services", BuildConfig.UPSTREAM_SERVICES);
         // :: Act
         PlusSyncService.startSyncService(refusing, "first");
         PlusSyncService.startSyncService(refusing, "second");

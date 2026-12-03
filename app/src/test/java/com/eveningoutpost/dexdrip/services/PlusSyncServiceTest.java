@@ -2,6 +2,7 @@ package com.eveningoutpost.dexdrip.services;
 
 import androidx.preference.PreferenceManager;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.xdrip;
@@ -12,6 +13,7 @@ import org.junit.Test;
 import org.robolectric.RuntimeEnvironment;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.Assume.assumeTrue;
 
 /**
  * Behavioural tests for {@link PlusSyncService}.
@@ -76,6 +78,7 @@ public class PlusSyncServiceTest extends RobolectricTestWithConfig {
      */
     @Test
     public void enabledSyncLeavesActivityRunning() {
+        assumeTrue("needs upstream's online services", BuildConfig.UPSTREAM_SERVICES);
         // :: Setup
         storeDisableAllSync(false);
 

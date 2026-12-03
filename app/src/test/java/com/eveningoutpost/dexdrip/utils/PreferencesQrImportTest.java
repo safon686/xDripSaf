@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Looper;
 
+import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.Assume.assumeTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 /**
@@ -81,6 +83,7 @@ public class PreferencesQrImportTest extends RobolectricTestWithConfig {
     /** A settings wizard code asks first and fetches nothing until confirmed. */
     @Test
     public void wizardCodeAsksBeforeFetchingSettings() throws Exception {
+        assumeTrue("needs upstream's online services", BuildConfig.UPSTREAM_SERVICES);
         // :: Setup
         final Preferences activity = Robolectric.buildActivity(Preferences.class).setup().get();
 
@@ -97,6 +100,7 @@ public class PreferencesQrImportTest extends RobolectricTestWithConfig {
     /** Confirming a settings wizard code starts fetching the settings. */
     @Test
     public void wizardCodeFetchesSettingsAfterConfirming() throws Exception {
+        assumeTrue("needs upstream's online services", BuildConfig.UPSTREAM_SERVICES);
         // :: Setup
         final Preferences activity = Robolectric.buildActivity(Preferences.class).setup().get();
         scan(activity, wizardSettings());
@@ -112,6 +116,7 @@ public class PreferencesQrImportTest extends RobolectricTestWithConfig {
     /** Declining a settings wizard code fetches nothing. */
     @Test
     public void wizardCodeFetchesNothingWhenDeclined() throws Exception {
+        assumeTrue("needs upstream's online services", BuildConfig.UPSTREAM_SERVICES);
         // :: Setup
         final Preferences activity = Robolectric.buildActivity(Preferences.class).setup().get();
         scan(activity, wizardSettings());

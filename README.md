@@ -22,7 +22,8 @@ The starting point and technical notes are in
 
 Done, not yet released (details in [CHANGELOG.md](CHANGELOG.md)):
 
-- One property for the application id; upstream's online services off in builds with another id.
+- Its own application id, `com.xdripsaf.app`, so it installs next to xDrip+; upstream's online
+  services are off in it.
 - The watch app installs on Wear OS 6 (target SDK 24).
 - The watch app updates itself from the phone, with one confirmation on the watch.
 - The watch app asks for the notification permission on Android 13 and later.

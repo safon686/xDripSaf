@@ -40,10 +40,11 @@ Platform changes that matter here:
 ## Application id and upstream services
 
 - The application id is set in one place, `xdripApplicationId` in `gradle.properties`, and is
-  shared by the phone and watch apps. The default is upstream's `com.eveningoutpost.dexdrip`, and a
-  build with it behaves as upstream.
-- A build with another id installs next to xDrip+. Upstream's online services are registered to
-  upstream's id, so such a build turns them off (`BuildConfig.UPSTREAM_SERVICES` is false):
+  shared by the phone and watch apps. This fork builds as `com.xdripsaf.app`, so it installs next
+  to xDrip+. A build with upstream's id (`-PxdripApplicationId=com.eveningoutpost.dexdrip`) behaves
+  as upstream.
+- Upstream's online services are registered to upstream's id, so a build with any other id turns
+  them off (`BuildConfig.UPSTREAM_SERVICES` is false):
 
 | Service | Where it is turned off |
 |---|---|

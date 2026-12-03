@@ -14,8 +14,8 @@ Based on upstream `bc85cfc41` (2026-11-30).
 
 ### Added
 
-- The application id is set in one place, `xdripApplicationId` in `gradle.properties`, for the
-  phone and watch apps. A build with another id installs next to xDrip+.
+- The fork has its own application id, `com.xdripsaf.app`, for the phone and watch apps, so it
+  installs next to xDrip+. The id is set in one place, `xdripApplicationId` in `gradle.properties`.
 - The watch app updates itself from the phone: when the phone app is newer, the watch asks for the
   watch app the phone carries, and the update is confirmed with one tap on the watch, through the
   platform installer.
