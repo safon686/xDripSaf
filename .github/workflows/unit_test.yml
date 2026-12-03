@@ -6,24 +6,49 @@ on:
   pull_request:
     branches: [ master ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
     runs-on: ubuntu-latest
 
+    # The fork's own application id turns upstream's online services off, and some tests only
+    # apply to one of the two, so both ids are built and tested.
     strategy:
+      fail-fast: false
       matrix:
-        java-version: [ 17 ]
+        include:
+          - id: fork-id
+            gradle-args: ""
+          - id: upstream-id
+            gradle-args: "-PxdripApplicationId=com.eveningoutpost.dexdrip"
+
+    name: Build and test (${{ matrix.id }})
 
     steps:
-    - uses: actions/checkout@v2
-    - uses: actions/setup-java@v2
+    # Third-party actions are pinned to the commit of a release; the comment names the release.
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
-        java-version: ${{ matrix.java-version }}
-        distribution: adopt
+        java-version: 17
+        distribution: temurin
+    - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
     - name: Run unit tests and assemble APKs
-      uses: gradle/gradle-build-action@v2
-      with:
-        arguments: assembleProdRelease testProdReleaseUnitTest
+      run: ./gradlew ${{ matrix.gradle-args }} assembleProdRelease testProdReleaseUnitTest
     - name: Check Output
       run: bash ./etc/CheckBuild/check-release.sh test
+    - name: Upload test reports
+      if: failure()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: test-reports-${{ matrix.id }}
+        path: |
+          app/build/reports/tests/
+          wear/build/reports/tests/
+        retention-days: 14
