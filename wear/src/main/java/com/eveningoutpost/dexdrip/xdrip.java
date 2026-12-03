@@ -14,7 +14,6 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.LibreBlock;
 import com.eveningoutpost.dexdrip.models.LibreData;
 import com.eveningoutpost.dexdrip.models.Sensor;
-import com.eveningoutpost.dexdrip.utilitymodels.NotificationChannels;
 import com.eveningoutpost.dexdrip.utilitymodels.PlusAsyncExecutor;
 import com.eveningoutpost.dexdrip.utilitymodels.VersionTracker;
 
@@ -49,7 +48,6 @@ public class xdrip extends Application {
         PreferenceManager.setDefaultValues(this, R.xml.preferences, true);
         ActiveAndroid.initialize(this);
         updateMigrations();
-        NotificationChannels.createForPermissionPrompt(this);
         DemiGod.isPresent();
         JoH.forceBatteryWhitelisting();
         executor = new PlusAsyncExecutor();

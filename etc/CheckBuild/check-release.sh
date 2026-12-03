@@ -6,7 +6,8 @@ echo "APK doesn't exist"
 exit 5
 fi
 s=`du -B 1048576 "$f" | cut -f1 | tr -dc '0-9'`
-if [ $s -lt 15 ] || [ $s -gt 22 ]
+# The watch installer's Conscrypt native libraries add about 5 MB to the phone APK.
+if [ $s -lt 20 ] || [ $s -gt 30 ]
 then
 echo "APK out of size range @ ${s}M"
 exit 5

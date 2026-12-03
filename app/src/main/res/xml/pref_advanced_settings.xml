@@ -92,6 +92,15 @@
                     android:key="enable_wear_auto_update"
                     android:summary="@string/summary_enable_wear_auto_update"
                     android:title="@string/title_enable_wear_auto_update" />
+                <Preference
+                    android:key="install_watch_app"
+                    android:summary="@string/summary_install_watch_app"
+                    android:title="@string/title_install_watch_app">
+                    <intent
+                        android:action="android.intent.action.MAIN"
+                        android:targetClass="com.eveningoutpost.dexdrip.wearintegration.WatchInstallActivity"
+                        android:targetPackage="@string/local_target_package" />
+                </Preference>
 
             </PreferenceCategory>
         </PreferenceScreen>

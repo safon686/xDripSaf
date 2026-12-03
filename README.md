@@ -27,11 +27,13 @@ Done, not yet released (details in [CHANGELOG.md](CHANGELOG.md)):
 - The watch app installs on Wear OS 6 (target SDK 24).
 - The watch app updates itself from the phone, with one confirmation on the watch.
 - The watch app asks for the notification permission on Android 13 and later.
+- The phone app installs the watch app on the watch over the watch's wireless debugging; tried on
+  emulators so far.
 
 Next:
 
-- An install wizard in the phone app that puts the watch app on the watch over the watch's Wi-Fi
-  debugging.
+- Try the watch installer on real phones and watches, including Android 8 and 9 phones and Wear OS 2
+  watches.
 
 Planned:
 

@@ -60,6 +60,28 @@ Platform changes that matter here:
   use. A sender that sets the package `com.eveningoutpost.dexdrip` reaches only a build with
   upstream's id.
 
+## Installing the watch app from the phone
+
+Settings → Smart Watch Features → Android Wear Integration → Install the watch app
+(`WatchInstallActivity`, `WatchInstaller`).
+
+- The phone app pairs with the watch's wireless debugging once, using the code the watch shows
+  (Wear OS 3 and later). It then connects to the watch's adb, streams the watch app the release
+  build carries (`GetWearApk`) to `cmd package install`, and opens the watch app the way a
+  launcher does. Wear OS 2 watches use adb over Wi-Fi on port 5555 instead, with no pairing code.
+- The phone keeps its adb key in the app's private files (`files/watch_adb`), so a paired watch
+  accepts it again. The watch lists it under Paired devices, where it can be removed.
+- Libraries: [libadb-android](https://github.com/MuntashirAkon/libadb-android) (GPL-3.0-or-later or
+  Apache-2.0) for the adb protocol and pairing, and
+  [Conscrypt](https://github.com/google/conscrypt) (Apache-2.0), because pairing and the connection
+  need TLS 1.3, which Android has only from 10 on. Conscrypt's native libraries add about 5 MB to
+  the phone APK; native libraries are stored compressed.
+- Updates after the first install come from the phone as before (the watch's update path), so
+  wireless debugging can be turned off once the app is on the watch.
+- The watch app creates its notification channel when its main screen gets focus. Android 13 and
+  later then ask for the notification permission on the first opening; a channel created when the
+  process starts, before any screen shows, defers the question to the second opening.
+
 ## One-minute readings
 
 - **Upstream setting.** "Libre 1-minute" (`libre_one_minute`, Advanced settings) sets a one-minute

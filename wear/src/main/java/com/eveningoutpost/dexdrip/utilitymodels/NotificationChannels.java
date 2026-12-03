@@ -15,8 +15,10 @@ public class NotificationChannels {
     private static final String WEAR_CHANNEL = "xdrip_wear";
 
     // The watch app targets an SDK below 26, so its notifications do not use channels yet.
-    // Android 13 and later asks such an app for the notification permission only once it has
-    // created a channel, the next time the app is opened from the app list.
+    // Android 13 and later asks such an app for the notification permission when it creates its
+    // first channel while a screen opened from the app list is showing, or later when it is opened
+    // from the app list after creating one. So this runs when that screen opens: creating the
+    // channel at process start, before any screen shows, leaves the first opening without the prompt.
     public static void createForPermissionPrompt(final Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         final NotificationManager manager = context.getSystemService(NotificationManager.class);

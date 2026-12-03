@@ -11,6 +11,7 @@ import android.preference.PreferenceScreen;
 import android.util.Log;
 
 import com.eveningoutpost.dexdrip.R;
+import com.eveningoutpost.dexdrip.utilitymodels.NotificationChannels;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
 
 public class NWPreferences extends PreferenceActivity {
@@ -27,6 +28,14 @@ public class NWPreferences extends PreferenceActivity {
     protected void onPause(){
         super.onPause();
         finish();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            NotificationChannels.createForPermissionPrompt(this);
+        }
     }
 
     @Override
