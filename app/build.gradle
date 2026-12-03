@@ -416,6 +416,13 @@ dependencies {
     testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
+// conscrypt-android's classes have the same names as those of the Conscrypt that Robolectric uses on
+// the JVM, but load Android's native library, which the JVM does not have; where Robolectric turns
+// Conscrypt on (Linux x86-64, for example) every test then fails with UnsatisfiedLinkError.
+configurations.matching { it.name.endsWith('UnitTestRuntimeClasspath') }.configureEach {
+    exclude group: 'org.conscrypt', module: 'conscrypt-android'
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)
