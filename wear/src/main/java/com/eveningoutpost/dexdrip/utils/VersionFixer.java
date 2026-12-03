@@ -87,7 +87,18 @@ public class VersionFixer {
         if (DemiGod.isPresent()) {
             runDemiGodPackageInstaller(buffer);
         } else {
-            UserError.Log.d(TAG, "Trying adb install");
+            runConfirmedPackageInstaller(buffer);
+        }
+    }
+
+    // Without system rights the platform installer asks the user to confirm (InstallStatusReceiver).
+    // adb on the loopback port stays as the fallback; current watches do not open that port.
+    private static void runConfirmedPackageInstaller(final byte[] buffer) {
+        try {
+            UserError.Log.ueh(TAG, "Running package installer with user confirmation, payload size: " + buffer.length);
+            installPackage(xdrip.getAppContext(), buffer, BuildConfig.APPLICATION_ID);
+        } catch (Exception e) {
+            UserError.Log.e(TAG, "Package installer failed, trying adb install: " + e);
             AdbInstaller.install(buffer);
         }
     }
@@ -162,11 +173,12 @@ public class VersionFixer {
     private static final String ACTION_INSTALL_COMPLETE = "jamorham-action-complete";
 
     private static IntentSender createIntentSender(Context context, int sessionId) {
+        // The installer writes the result into this intent, so it has to stay mutable.
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,
                 sessionId,
-                new Intent(ACTION_INSTALL_COMPLETE),
-                0);
+                new Intent(context, InstallStatusReceiver.class).setAction(ACTION_INSTALL_COMPLETE),
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
         return pendingIntent.getIntentSender();
     }
 
