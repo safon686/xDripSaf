@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this fork are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/). Below 1.0.0, a minor version (`0.x.0`) adds or changes
+behaviour and a patch version (`0.x.y`) only fixes.
+
+Changes merged from upstream xDrip+ are not repeated here. Each release names the upstream commit it
+is based on.
+
+## [Unreleased]
+
+Based on upstream `bc85cfc41` (2026-11-30).
+
+### Added
+
+- The application id is set in one place, `xdripApplicationId` in `gradle.properties`, for the
+  phone and watch apps. A build with another id installs next to xDrip+.
+- The watch app updates itself from the phone: when the phone app is newer, the watch asks for the
+  watch app the phone carries, and the update is confirmed with one tap on the watch, through the
+  platform installer.
+- On Android 13 and later the watch app asks for the notification permission the first time it is
+  opened from the app list. Without it, every notification of the watch app, alerts included, was
+  suppressed.
+
+### Changed
+
+- A build with another application id turns off upstream's online services: sync over Firebase
+  messaging and its relays, crash reports, the update check, feedback and log upload, the settings
+  exchange through the server, and automatic Google Drive backup. See
+  [Documentation/fork/README.md](Documentation/fork/README.md).
+- The watch app targets SDK 24, the lowest that Android 15 and later, Wear OS 6 included, install.
+- "Force update" on the watch no longer needs adb.

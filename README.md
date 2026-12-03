@@ -15,7 +15,31 @@ Nightscout Foundation that collects, displays and shares data from continuous gl
 - A friendlier design.
 - One-minute readings, for data sources that deliver them.
 
-The starting point and plans are in [Documentation/fork/README.md](Documentation/fork/README.md).
+The starting point and technical notes are in
+[Documentation/fork/README.md](Documentation/fork/README.md).
+
+## Status and plans
+
+Done, not yet released (details in [CHANGELOG.md](CHANGELOG.md)):
+
+- One property for the application id; upstream's online services off in builds with another id.
+- The watch app installs on Wear OS 6 (target SDK 24).
+- The watch app updates itself from the phone, with one confirmation on the watch.
+- The watch app asks for the notification permission on Android 13 and later.
+
+Next:
+
+- An install wizard in the phone app that puts the watch app on the watch over the watch's Wi-Fi
+  debugging.
+
+Planned:
+
+- Watch app target SDK 28, so Android stops warning that the app was built for an older version.
+- Watch faces in the Watch Face Format: the current ones are not offered on Wear OS 6, while the
+  xDrip complication shows glucose on any watch face there.
+- One-minute readings for data sources that deliver them.
+- A friendlier design.
+- The first release, 0.1.0, signed with the fork's own key.
 
 ## Relationship to xDrip+
 
@@ -28,9 +52,9 @@ The starting point and plans are in [Documentation/fork/README.md](Documentation
 ## Versions and releases
 
 - Versions are annotated git tags `vMAJOR.MINOR.PATCH`. They stay at `0.x` while the fork is in
-  development.
+  development: a minor version adds or changes behaviour, a patch version only fixes.
 - Each version is published under [Releases](https://github.com/safon686/xDripSaf/releases). Its
-  notes name the upstream version it is based on.
+  notes come from [CHANGELOG.md](CHANGELOG.md) and name the upstream version it is based on.
 - Upstream's date tags (for example `2026.10.23`) belong to xDrip+ and are not this fork's
   versions.
 - No version has been tagged yet.
