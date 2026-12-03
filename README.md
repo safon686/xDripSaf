@@ -57,6 +57,13 @@ Planned:
   development: a minor version adds or changes behaviour, a patch version only fixes.
 - Each version is published under [Releases](https://github.com/safon686/xDripSaf/releases). Its
   notes come from [CHANGELOG.md](CHANGELOG.md) and name the upstream version it is based on.
+- Pushing a tag runs `.github/workflows/release.yml`: it builds the phone and watch APKs, signs
+  them with the fork's release key, checks the signature and publishes the release. A tag
+  `vMAJOR.MINOR.PATCH-rc.N` publishes a pre-release from the Unreleased section, to try a version
+  before it is released.
+- Every APK of this fork is signed with the same key, certificate SHA-256
+  `94:24:B4:1A:11:49:8B:F3:88:C7:45:A7:2F:AE:A6:7C:98:89:CF:72:8B:2A:7E:0E:E0:78:F1:D8:19:75:2F:7A`;
+  Android installs an update only over an app signed with the same key.
 - Upstream's date tags (for example `2026.10.23`) belong to xDrip+ and are not this fork's
   versions.
 - No version has been tagged yet.

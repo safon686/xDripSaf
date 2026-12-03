@@ -26,6 +26,10 @@ ext.generateRandomUUID = { ->
 }
 
 ext.generateVersionName = { ->
+    // A release names its version explicitly, e.g. -PxdripVersionName=0.1.0 from the tag v0.1.0
+    if (project.hasProperty('xdripVersionName')) {
+        return project.property('xdripVersionName').toString()
+    }
     StringBuilder stringBuilder = new StringBuilder()
     try {
         def stdout = new ByteArrayOutputStream()
