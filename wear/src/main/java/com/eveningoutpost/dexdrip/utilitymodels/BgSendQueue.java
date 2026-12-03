@@ -143,7 +143,7 @@ public class BgSendQueue extends Model {
 
                 Context appContext = xdrip.getAppContext();//KS
                 if (AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(appContext, xDripWidget.class)).length > 0) {//KS context
-                    context.startService(new Intent(context, WidgetUpdateService.class));
+                    JoH.startService(context, new Intent(context, WidgetUpdateService.class));
                 }
             }
 
@@ -211,7 +211,7 @@ public class BgSendQueue extends Model {
 
             // send to wear
             if ((!quick) && (prefs.getBoolean("wear_sync", false))) {
-                context.startService(new Intent(context, WatchUpdaterService.class));
+                JoH.startService(context, new Intent(context, WatchUpdaterService.class));
                 if (prefs.getBoolean("excessive_wakelocks", false)) {
                     powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
                             "wear-quickFix3").acquire(15000);
@@ -222,7 +222,7 @@ public class BgSendQueue extends Model {
             // send to pebble
             if ((!quick) && (prefs.getBoolean("broadcast_to_pebble", false) )
                     && (PebbleUtil.getCurrentPebbleSyncType(prefs) != 1)) {
-                context.startService(new Intent(context, PebbleWatchSync.class));
+                JoH.startService(context, new Intent(context, PebbleWatchSync.class));
             }
 
             if ((!is_follower) && (prefs.getBoolean("plus_follow_master", false))) {
@@ -239,7 +239,7 @@ public class BgSendQueue extends Model {
             }
 
             if (JoH.ratelimit("start-sync-service",30)) {
-                context.startService(new Intent(context, SyncService.class));
+                JoH.startService(context, new Intent(context, SyncService.class));
             }
 
             //Text to speech

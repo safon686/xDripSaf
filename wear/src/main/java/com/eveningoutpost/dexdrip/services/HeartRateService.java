@@ -23,6 +23,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
 import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utils.framework.WakeLockTrampoline;
 import com.eveningoutpost.dexdrip.xdrip;
 import com.google.android.gms.wearable.DataMap;
 
@@ -137,7 +138,7 @@ public class HeartRateService extends IntentService {
             if (future < 0) future = 5000;
             UserError.Log.d(TAG, "Scheduling wakeup @ " + JoH.dateTimeText(JoH.tsl() + future) + " (" + info + ")");
             if (pendingIntent == null)
-                pendingIntent = PendingIntent.getService(xdrip.getAppContext(), 0, new Intent(xdrip.getAppContext(), HeartRateService.class), 0);
+                pendingIntent = WakeLockTrampoline.getPendingIntent(HeartRateService.class);
             wakeup_time = JoH.tsl() + future;
             JoH.wakeUpIntent(xdrip.getAppContext(), future, pendingIntent);
         } else {

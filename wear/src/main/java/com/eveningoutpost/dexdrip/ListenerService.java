@@ -61,6 +61,7 @@ import com.eveningoutpost.dexdrip.stats.StatsResult;
 import com.eveningoutpost.dexdrip.utils.CheckBridgeBattery;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
 import com.eveningoutpost.dexdrip.utils.VersionFixer;
+import com.eveningoutpost.dexdrip.utils.framework.WakeLockTrampoline;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.api.GoogleApiClient;
 import com.google.android.gms.common.api.PendingResult;
@@ -2533,7 +2534,7 @@ public class ListenerService extends WearableListenerService implements GoogleAp
         CollectionServiceStarter.stopBtService(getApplicationContext());
         Log.d(TAG, "stopBtService should have called onDestroy");
         AlarmManager alarmManager = (AlarmManager) getSystemService(ALARM_SERVICE);
-        PendingIntent wakeIntent = PendingIntent.getService(this, 0, new Intent(this, Notifications.class), PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent wakeIntent = WakeLockTrampoline.getPendingIntent(Notifications.class);
         wakeIntent.cancel();
         alarmManager.cancel(wakeIntent);
         Log.d(TAG, "stopBtService cancel Notifications wakeIntent");
@@ -2543,7 +2544,7 @@ public class ListenerService extends WearableListenerService implements GoogleAp
         Log.d(TAG, "requestData (Context context) ENTER");
         Intent intent = new Intent(context, ListenerService.class);
         intent.setAction(ACTION_RESEND);
-        context.startService(intent);
+        JoH.startService(context, intent);
     }
 
     // generic send data
@@ -2552,7 +2553,7 @@ public class ListenerService extends WearableListenerService implements GoogleAp
         intent.setAction(ACTION_SENDDATA);
         intent.putExtra(WEARABLE_FIELD_SENDPATH, path);
         intent.putExtra(WEARABLE_FIELD_PAYLOAD, payload);
-        context.startService(intent);
+        JoH.startService(context, intent);
     }
 
     private Node updatePhoneSyncBgsCapability(CapabilityInfo capabilityInfo) {

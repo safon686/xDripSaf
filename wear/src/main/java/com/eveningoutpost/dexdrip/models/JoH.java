@@ -50,6 +50,7 @@ import com.activeandroid.ActiveAndroid;
 import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.NotificationChannels;
 import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
 import com.eveningoutpost.dexdrip.utils.BestGZIPOutputStream;
 import com.eveningoutpost.dexdrip.xdrip;
@@ -1122,7 +1123,22 @@ public class JoH {
     }
 
     public static void startService(Class c) {
-        xdrip.getAppContext().startService(new Intent(xdrip.getAppContext(), c));
+        startService(xdrip.getAppContext(), new Intent(xdrip.getAppContext(), c));
+    }
+
+    // From target SDK 26 Android refuses to start a service while the app is in the background and
+    // throws; the refusal is logged and the start skipped, as in the phone app.
+    public static boolean startService(final Context context, final Intent intent) {
+        try {
+            context.startService(intent);
+            return true;
+        } catch (IllegalStateException | SecurityException e) {
+            final String name = intent.getComponent() != null ? intent.getComponent().getShortClassName() : String.valueOf(intent.getAction());
+            if (ratelimit("service-start-refused-" + name, 3600)) {
+                UserError.Log.e(TAG, "Could not start service: " + name + " " + e);
+            }
+            return false;
+        }
     }
 
     public static void startActivity(Class c) {
@@ -1207,7 +1223,9 @@ public class JoH {
     }
 
     public static void showNotification(String title, String content, PendingIntent intent, int notificationId, boolean sound, boolean vibrate, PendingIntent deleteIntent, Uri sound_uri) {
-        final Notification.Builder mBuilder = notificationBuilder(title, content, intent);
+        // From target SDK 26 the channel decides sound and vibration
+        final Notification.Builder mBuilder = notificationBuilder(title, content, intent,
+                sound ? NotificationChannels.OTHER_ALERTS_CHANNEL : NotificationChannels.GENERAL_CHANNEL);
         final long[] vibratePattern = {0, 1000, 300, 1000, 300, 1000};
         if (vibrate) mBuilder.setVibrate(vibratePattern);
         if (deleteIntent != null) mBuilder.setDeleteIntent(deleteIntent);
@@ -1220,11 +1238,14 @@ public class JoH {
         final NotificationManager mNotifyMgr = (NotificationManager) xdrip.getAppContext().getSystemService(Context.NOTIFICATION_SERVICE);
         // if (!onetime) mNotifyMgr.cancel(notificationId);
 
+        NotificationChannels.createAll(xdrip.getAppContext());
         mNotifyMgr.notify(notificationId, mBuilder.build());
     }
 
-    private static Notification.Builder notificationBuilder(String title, String content, PendingIntent intent) {
-        return new Notification.Builder(xdrip.getAppContext())
+    private static Notification.Builder notificationBuilder(String title, String content, PendingIntent intent, String channelId) {
+        return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(xdrip.getAppContext(), channelId)
+                : new Notification.Builder(xdrip.getAppContext()))
                 .setSmallIcon(R.drawable.ic_action_communication_invert_colors_on)
                 .setContentTitle(title)
                 .setContentText(content)

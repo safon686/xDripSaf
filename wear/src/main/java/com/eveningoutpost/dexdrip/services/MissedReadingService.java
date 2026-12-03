@@ -21,6 +21,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
 //import com.eveningoutpost.dexdrip.UtilityModels.pebble.PebbleWatchSync;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
+import com.eveningoutpost.dexdrip.utils.framework.WakeLockTrampoline;
 //import com.eveningoutpost.dexdrip.wearintegration.WatchUpdaterService;
 
 import java.util.Date;
@@ -54,7 +55,7 @@ public class MissedReadingService extends IntentService {
 
         // send to pebble
         /*if (prefs.getBoolean("broadcast_to_pebble", false) && (PebbleUtil.getCurrentPebbleSyncType(prefs) != 1) && !BgReading.last_within_millis(stale_millis)) {
-            if (JoH.ratelimit("peb-miss",120)) context.startService(new Intent(context, PebbleWatchSync.class));
+            if (JoH.ratelimit("peb-miss",120)) JoH.startService(context, new Intent(context, PebbleWatchSync.class));
             // update pebble even when we don't have data to ensure missed readings show
         }*/
 
@@ -144,7 +145,7 @@ public class MissedReadingService extends IntentService {
         //Calendar calendar = Calendar.getInstance();
         //AlarmManager alarm = (AlarmManager) getSystemService(ALARM_SERVICE);
         //long wakeTime = calendar.getTimeInMillis() + alarmIn;
-        PendingIntent serviceIntent = PendingIntent.getService(this, 0, new Intent(this, this.getClass()), 0);
+        PendingIntent serviceIntent = WakeLockTrampoline.getPendingIntent(this.getClass());
         JoH.wakeUpIntent(this, alarmIn, serviceIntent);
 
        /* if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

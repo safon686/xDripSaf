@@ -240,6 +240,13 @@
         <receiver
             android:name=".utils.InstallStatusReceiver"
             android:exported="false" />
+        <!-- ActiveAndroid notifies its provider after every save; from target SDK 26 a change
+             notification for an authority without a provider throws, as in the phone app -->
+        <provider
+            android:name="com.activeandroid.content.ContentProvider"
+            android:authorities="${applicationId}"
+            android:enabled="true"
+            android:exported="false" />
 
         <meta-data
             android:name="io.fabric.ApiKey"

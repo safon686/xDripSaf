@@ -447,7 +447,7 @@ public class AlertPlayer {
 
         boolean localOnly = (Home.get_forced_wear() && Pref.getBooleanDefaultFalse("bg_notifications"));//KS
         Log.d(TAG, "NotificationCompat.Builder localOnly=" + localOnly);
-        NotificationCompat.Builder  builder = new NotificationCompat.Builder(ctx)//KS Notification
+        NotificationCompat.Builder  builder = new NotificationCompat.Builder(ctx, NotificationChannels.BG_ALERT_CHANNEL)//KS Notification
                 .setSmallIcon(R.drawable.ic_launcher)//KS ic_action_communication_invert_colors_on
                 .setContentTitle(title)
                 .setContentText(content)
@@ -458,6 +458,7 @@ public class AlertPlayer {
         Log.ueh("Alerting",content);
         NotificationManager mNotifyMgr = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         //mNotifyMgr.cancel(Notifications.exportAlertNotificationId); // this appears to confuse android wear version 2.0.0.141773014.gms even though it shouldn't - can we survive without this?
+        NotificationChannels.createAll(ctx);
         mNotifyMgr.notify(Notifications.exportAlertNotificationId, builder.build());
         if (Pref.getBooleanDefaultFalse("alert_use_sounds")) {
             try {
@@ -493,7 +494,7 @@ public class AlertPlayer {
 
         boolean localOnly = (Home.get_forced_wear() && Pref.getBooleanDefaultFalse("bg_notifications"));//KS
         Log.d(TAG, "NotificationCompat.Builder localOnly=" + localOnly);
-        NotificationCompat.Builder  builder = new NotificationCompat.Builder(ctx)//KS Notification
+        NotificationCompat.Builder  builder = new NotificationCompat.Builder(ctx, NotificationChannels.BG_ALERT_CHANNEL)//KS Notification
             .setSmallIcon(R.drawable.ic_launcher)//KS ic_action_communication_invert_colors_on
             .setContentTitle(title)
             .setContentText(content)
@@ -561,12 +562,13 @@ public class AlertPlayer {
         Log.ueh("Alerting",content);
         NotificationManager mNotifyMgr = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         //mNotifyMgr.cancel(Notifications.exportAlertNotificationId); // this appears to confuse android wear version 2.0.0.141773014.gms even though it shouldn't - can we survive without this?
+        NotificationChannels.createAll(ctx);
         mNotifyMgr.notify(Notifications.exportAlertNotificationId, builder.build());
 
         /* //KS not used on watch
         if (Pref.getBooleanDefaultFalse("broadcast_to_pebble") && (Pref.getBooleanDefaultFalse("pebble_vibe_alerts"))) {
             if (JoH.ratelimit("pebble_vibe_start", 59)) {
-                ctx.startService(new Intent(ctx, PebbleWatchSync.class));
+                JoH.startService(ctx, new Intent(ctx, PebbleWatchSync.class));
             }
         }*/
     }

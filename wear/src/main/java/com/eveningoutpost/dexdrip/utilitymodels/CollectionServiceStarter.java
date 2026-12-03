@@ -8,6 +8,7 @@ import android.content.SharedPreferences;
 import android.os.Environment;
 import android.preference.PreferenceManager;
 
+import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError.Log;
 //KS import com.eveningoutpost.dexdrip.services.DailyIntentService;
 import com.eveningoutpost.dexdrip.services.DexCollectionService;
@@ -308,7 +309,7 @@ public class CollectionServiceStarter {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR2) {
             Log.d(TAG, "SDK_INT >=JELLY_BEAN_MR2");
             PersistentStore.setBoolean(pref_run_wear_collector, true);
-            this.mContext.startService(new Intent(this.mContext, DexCollectionService.class));
+            JoH.startService(this.mContext, new Intent(this.mContext, DexCollectionService.class));
             Log.d(TAG, "After startService");
         }
         Log.d(TAG, "exit");
@@ -323,7 +324,7 @@ public class CollectionServiceStarter {
         Log.d(TAG, "starting bt share service");
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR2) {
             PersistentStore.setBoolean(pref_run_wear_collector, true);
-            this.mContext.startService(new Intent(this.mContext, DexShareCollectionService.class));
+            JoH.startService(this.mContext, new Intent(this.mContext, DexShareCollectionService.class));
         }
     }
 
@@ -334,10 +335,10 @@ public class CollectionServiceStarter {
 
         if (!Pref.getBooleanDefaultFalse(Ob1G5CollectionService.OB1G5_PREFS)) {
             G5CollectionService.keep_running = true;
-            this.mContext.startService(new Intent(this.mContext, G5CollectionService.class));
+            JoH.startService(this.mContext, new Intent(this.mContext, G5CollectionService.class));
         } else {
             Ob1G5CollectionService.keep_running = true;
-            this.mContext.startService(new Intent(this.mContext, Ob1G5CollectionService.class));
+            JoH.startService(this.mContext, new Intent(this.mContext, Ob1G5CollectionService.class));
         }
         //}
     }
@@ -345,12 +346,12 @@ public class CollectionServiceStarter {
     /* KS not needed on wear
     private void startPebbleSyncService() {
         Log.d(TAG, "starting PebbleWatchSync service");
-        this.mContext.startService(new Intent(this.mContext, PebbleWatchSync.class));
+        JoH.startService(this.mContext, new Intent(this.mContext, PebbleWatchSync.class));
     }
 
     private void startSyncService() {
         Log.d(TAG, "starting Sync service");
-        this.mContext.startService(new Intent(this.mContext, SyncService.class));
+        JoH.startService(this.mContext, new Intent(this.mContext, SyncService.class));
     }
 
     private void startDailyIntentService() {
@@ -373,7 +374,7 @@ public class CollectionServiceStarter {
     /* KS not needed on wear
     private void startWifWixelThread() {
         Log.d(TAG, "starting wifi wixel service");
-        this.mContext.startService(new Intent(this.mContext, WifiCollectionService.class));
+        JoH.startService(this.mContext, new Intent(this.mContext, WifiCollectionService.class));
     }
 
     private void stopWifWixelThread() {
@@ -383,7 +384,7 @@ public class CollectionServiceStarter {
 
     private void startFollowerThread() {
         Log.d(TAG, "starting follower service");
-        this.mContext.startService(new Intent(this.mContext, DoNothingService.class));
+        JoH.startService(this.mContext, new Intent(this.mContext, DoNothingService.class));
     }
 
     private void stopFollowerThread() {

@@ -330,7 +330,7 @@ public class Calibration extends Model {
         }
         adjustRecentBgReadings(5);
         CalibrationRequest.createOffset(lowerCalibration.bg, 35);
-        context.startService(new Intent(context, Notifications.class));
+        JoH.startService(context, new Intent(context, Notifications.class));
     }
 
     //Create Calibration Checkin
@@ -402,7 +402,7 @@ public class Calibration extends Model {
                     Calibration.create(calRecords, context, true, 0);
                 }
             }
-            context.startService(new Intent(context, Notifications.class));
+            JoH.startService(context, new Intent(context, Notifications.class));
         }
     }
 
@@ -539,7 +539,7 @@ public class Calibration extends Model {
                     calculate_w_l_s(prefs.getBoolean("infrequent_calibration", false));
                     adjustRecentBgReadings(adjustPast ? 30 : 2);
                     CalibrationSendQueue.addToQueue(calibration, context);
-                    context.startService(new Intent(context, Notifications.class));
+                    JoH.startService(context, new Intent(context, Notifications.class));
                     Calibration.requestCalibrationIfRangeTooNarrow();
                     //KS newFingerStickData();
                 } else {

@@ -73,7 +73,13 @@ public class WakeLockTrampoline extends BroadcastReceiver {
             }
             startResult = context.startForegroundService(serviceIntent);
         } else {
-            startResult = context.startService(serviceIntent);
+            try {
+                startResult = context.startService(serviceIntent);
+            } catch (IllegalStateException e) {
+                // From target SDK 26 Android can refuse a start from the background
+                UserError.Log.e(TAG, "Could not start " + serviceName + ": " + e);
+                startResult = null;
+            }
         }
         if (D) UserError.Log.d(TAG, "Start result: " + startResult);
 

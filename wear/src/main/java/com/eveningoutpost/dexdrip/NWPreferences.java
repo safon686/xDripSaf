@@ -1,7 +1,10 @@
 package com.eveningoutpost.dexdrip;
 
 
+import android.Manifest;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.preference.Preference;
 import android.preference.PreferenceActivity;
@@ -27,14 +30,23 @@ public class NWPreferences extends PreferenceActivity {
     @Override
     protected void onPause(){
         super.onPause();
-        finish();
+        // Android's notification permission question opens over this screen and closes when the
+        // screen finishes, so the screen stays while the permission is missing
+        if (!missingNotificationPermission()) {
+            finish();
+        }
+    }
+
+    private boolean missingNotificationPermission() {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) {
-            NotificationChannels.createForPermissionPrompt(this);
+            NotificationChannels.createAll(this);
         }
     }
 

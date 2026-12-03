@@ -11,10 +11,12 @@ android {
     defaultConfig {
         applicationId xdripApplicationId
         minSdkVersion 21
-        // 24 is the lowest target SDK that Android 15 and later (Wear OS 6) allow to be installed;
-        // from 26 on, background execution limits apply, so go past 25 only together with that work
+        // Below 28 Android 16 (Wear OS 6) warns that the app was built for an older version of
+        // Android. From 26 on, notifications need channels (NotificationChannels) and a service
+        // start from the background is refused (JoH.startService logs it); from 28 an activity
+        // started outside an activity needs FLAG_ACTIVITY_NEW_TASK.
         //noinspection ExpiredTargetSdkVersion
-        targetSdkVersion 24
+        targetSdkVersion 28
         versionCode 1
         versionName generateVersionName()
         buildConfigField "int", "buildVersion", generateVersionNumberString()

@@ -29,10 +29,8 @@ Platform changes that matter here:
   An app installed before the OS upgrade keeps working. Wear OS 6, for example One UI 8 Watch, is
   built on Android 16. On a Wear OS 6.0 emulator, the watch app with target SDK 23 is refused with
   `INSTALL_FAILED_DEPRECATED_SDK_VERSION`; this fork's watch app targets 24 and installs.
-- **Target SDK 28.** Android 16 still shows a warning that the app was built for an older version
-  of Android to any app that targets an SDK below 28. Reaching 28 means adapting the watch app to
-  the background execution limits and notification channels of Android 8 and the foreground service
-  permission of Android 9.
+- **Target SDK 28.** Android 16 shows a warning that the app was built for an older version of
+  Android to any app that targets an SDK below 28. This fork's watch app targets 28; see below.
 - **Watch faces.** The watch faces in the wear module are built on the Wearable Support Library.
   Since 2026-01-14 Google Play no longer installs watch faces of this kind, and newer watches do not
   accept them. They need the Watch Face Format. Complications are not affected.
@@ -60,6 +58,23 @@ Platform changes that matter here:
   use. A sender that sets the package `com.eveningoutpost.dexdrip` reaches only a build with
   upstream's id.
 
+## Watch app at target SDK 28
+
+What changed for Android 8 and 9 behaviour, and where:
+
+| Rule (since target) | What the watch app does | Where |
+|---|---|---|
+| A notification shows only on a channel, and the channel sets sound and vibration (26) | Three channels with the settings the notifications asked for before: glucose alerts (alert vibration, no sound), other alerts (alert vibration and the default sound), general (vibration, no sound) | `NotificationChannels`, `AlertPlayer`, `Notifications`, `JoH.showNotification` |
+| A service start from the background throws (26) | Every start goes through `JoH.startService`, which logs a refusal instead of crashing; starts from the Data Layer, the watch faces and the complication run while the system is bound to the app | `JoH` |
+| An alarm that starts a service directly is refused while the app is in the background (26) | Alarms wake services through `WakeLockTrampoline`, a broadcast receiver that starts the service, as in the phone app: heart rate, missed readings, the alert timer and the collectors on the watch | `HeartRateService`, `MissedReadingService`, `Notifications`, `G5CollectionService`, `DexShareCollectionService` |
+| A change notification for an authority without a provider throws (26) | ActiveAndroid's provider is declared, as in the phone app | `wear/src/main/AndroidManifest.xml` |
+| Implicit broadcasts no longer reach receivers declared in the manifest (26) | `NSEmulatorReceiver` on the watch receives only broadcasts addressed to the app | — |
+| An activity started outside an activity needs `FLAG_ACTIVITY_NEW_TASK` (28) | Every such start already sets it | — |
+
+The notification permission (Android 13 and later): the main screen creates the channels when it
+gets focus, which makes Android ask on the first opening; the screen stays open while the permission
+is missing, because the question closes when the screen under it finishes.
+
 ## Installing the watch app from the phone
 
 Settings → Smart Watch Features → Android Wear Integration → Install the watch app
@@ -78,12 +93,8 @@ Settings → Smart Watch Features → Android Wear Integration → Install the w
   the phone APK; native libraries are stored compressed.
 - Updates after the first install come from the phone as before (the watch's update path), so
   wireless debugging can be turned off once the app is on the watch.
-- The watch app creates its notification channel when its main screen gets focus, so Android 13 and
-  later can ask for the notification permission on the first opening; a channel created when the
-  process starts, before any screen shows, always defers the question to the second opening. While
-  the watch app targets an SDK below 28, Android may first show its notice that the app was built
-  for an older version; the question is then lost and comes at the next opening from the app list,
-  which the installer's message tells the user.
+- Opening the watch app makes Android 13 and later ask for the notification permission at once
+  (see "Watch app at target SDK 28").
 
 ## One-minute readings
 

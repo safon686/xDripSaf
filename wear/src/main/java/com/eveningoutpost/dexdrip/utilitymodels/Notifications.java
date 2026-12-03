@@ -45,6 +45,7 @@ import com.eveningoutpost.dexdrip.services.SnoozeOnNotificationDismissService;
 import com.eveningoutpost.dexdrip.evaluators.PersistentHigh;
 import com.eveningoutpost.dexdrip.utils.PowerStateReceiver;
 import com.eveningoutpost.dexdrip.xdrip;
+import com.eveningoutpost.dexdrip.utils.framework.WakeLockTrampoline;
 
 import java.text.DecimalFormat;
 import java.util.Calendar;
@@ -141,7 +142,7 @@ public class Notifications extends IntentService {
                 //context.startService(new Intent(context, MissedReadingService.class));
             }
             ArmTimer(context, unclearReading);//KS start this to handle Collector restart
-            context.startService(new Intent(context, MissedReadingService.class));//KS start this to handle Collector restart
+            JoH.startService(context, new Intent(context, MissedReadingService.class));//KS start this to handle Collector restart
 
         } finally {
             if (wl.isHeld()) wl.release();
@@ -151,7 +152,7 @@ public class Notifications extends IntentService {
     public static void staticUpdateNotification() {
         try {
             Context context = xdrip.getAppContext();
-            context.startService(new Intent(context, Notifications.class));
+            JoH.startService(context, new Intent(context, Notifications.class));
         } catch (Exception e) {
             Log.e(TAG, "Got exception in staticupdatenotification: " + e);
         }
@@ -510,7 +511,7 @@ public class Notifications extends IntentService {
             (wakeTime - now) /60000d + " minutes");
         if (wakeIntent != null)
             alarm.cancel(wakeIntent);
-        wakeIntent = PendingIntent.getService(this, 0, new Intent(this, this.getClass()), 0);
+        wakeIntent = WakeLockTrampoline.getPendingIntent(this.getClass());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, wakeTime, wakeIntent);
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
@@ -726,7 +727,8 @@ public class Notifications extends IntentService {
     }
 
     private NotificationCompat.Builder notificationBuilder(String title, String content, Intent intent) {
-        return new NotificationCompat.Builder(mContext)
+        NotificationChannels.createAll(mContext);
+        return new NotificationCompat.Builder(mContext, NotificationChannels.OTHER_ALERTS_CHANNEL)
                 .setSmallIcon(R.drawable.ic_action_communication_invert_colors_on)
                 .setContentTitle(title)
                 .setContentText(content)
@@ -869,8 +871,9 @@ public class Notifications extends IntentService {
             }
             Log.d(TAG,"OtherAlert forced_wear localOnly=" + localOnly);
             Intent intent = new Intent(context, Home.class);
+            NotificationChannels.createAll(context);
             NotificationCompat.Builder mBuilder =
-                    new NotificationCompat.Builder(context)
+                    new NotificationCompat.Builder(context, NotificationChannels.OTHER_ALERTS_CHANNEL)
                             .setSmallIcon(R.drawable.ic_launcher)//KS ic_action_communication_invert_colors_on
                             .setContentTitle(message)
                             .setContentText(message)

@@ -24,7 +24,7 @@ Done, not yet released (details in [CHANGELOG.md](CHANGELOG.md)):
 
 - Its own application id, `com.xdripsaf.app`, so it installs next to xDrip+; upstream's online
   services are off in it.
-- The watch app installs on Wear OS 6 (target SDK 24).
+- The watch app installs on Wear OS 6 and targets SDK 28.
 - The watch app updates itself from the phone, with one confirmation on the watch.
 - The watch app asks for the notification permission on Android 13 and later.
 - The phone app installs the watch app on the watch over the watch's wireless debugging; tried on
@@ -37,7 +37,6 @@ Next:
 
 Planned:
 
-- Watch app target SDK 28, so Android stops warning that the app was built for an older version.
 - Watch faces in the Watch Face Format: the current ones are not offered on Wear OS 6, while the
   xDrip complication shows glucose on any watch face there.
 - One-minute readings for data sources that deliver them.

@@ -19,9 +19,8 @@ Based on upstream `bc85cfc41` (2026-11-30).
 - The watch app updates itself from the phone: when the phone app is newer, the watch asks for the
   watch app the phone carries, and the update is confirmed with one tap on the watch, through the
   platform installer.
-- On Android 13 and later the watch app asks for the notification permission when it is opened: the
-  first time, or the next time if Android first shows its notice that the app was built for an older
-  version. Without it, every notification of the watch app, alerts included, was suppressed.
+- On Android 13 and later the watch app asks for the notification permission the first time it is
+  opened. Without it, every notification of the watch app, alerts included, was suppressed.
 - The phone app installs the watch app on the watch: Settings → Smart Watch Features → Android Wear
   Integration → Install the watch app. It pairs once with the watch's wireless debugging (Wear OS 3
   and later) or uses adb over Wi-Fi (Wear OS 2), sends the watch app the phone app carries, and
@@ -33,7 +32,9 @@ Based on upstream `bc85cfc41` (2026-11-30).
   messaging and its relays, crash reports, the update check, feedback and log upload, the settings
   exchange through the server, and automatic Google Drive backup. See
   [Documentation/fork/README.md](Documentation/fork/README.md).
-- The watch app targets SDK 24, the lowest that Android 15 and later, Wear OS 6 included, install.
+- The watch app targets SDK 28, so it installs on Android 15 and later, Wear OS 6 included, and
+  Android no longer warns that it was built for an older version. Its notifications use channels:
+  glucose alerts, other alerts and general. See [Documentation/fork/README.md](Documentation/fork/README.md).
 - "Force update" on the watch no longer needs adb.
 - The phone APK is about 5 MB larger: it carries Conscrypt, which the watch installer needs on
   Android 8 and 9.
