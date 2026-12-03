@@ -78,9 +78,12 @@ Settings → Smart Watch Features → Android Wear Integration → Install the w
   the phone APK; native libraries are stored compressed.
 - Updates after the first install come from the phone as before (the watch's update path), so
   wireless debugging can be turned off once the app is on the watch.
-- The watch app creates its notification channel when its main screen gets focus. Android 13 and
-  later then ask for the notification permission on the first opening; a channel created when the
-  process starts, before any screen shows, defers the question to the second opening.
+- The watch app creates its notification channel when its main screen gets focus, so Android 13 and
+  later can ask for the notification permission on the first opening; a channel created when the
+  process starts, before any screen shows, always defers the question to the second opening. While
+  the watch app targets an SDK below 28, Android may first show its notice that the app was built
+  for an older version; the question is then lost and comes at the next opening from the app list,
+  which the installer's message tells the user.
 
 ## One-minute readings
 

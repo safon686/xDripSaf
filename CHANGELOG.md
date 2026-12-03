@@ -19,8 +19,9 @@ Based on upstream `bc85cfc41` (2026-11-30).
 - The watch app updates itself from the phone: when the phone app is newer, the watch asks for the
   watch app the phone carries, and the update is confirmed with one tap on the watch, through the
   platform installer.
-- On Android 13 and later the watch app asks for the notification permission the first time it is
-  opened. Without it, every notification of the watch app, alerts included, was suppressed.
+- On Android 13 and later the watch app asks for the notification permission when it is opened: the
+  first time, or the next time if Android first shows its notice that the app was built for an older
+  version. Without it, every notification of the watch app, alerts included, was suppressed.
 - The phone app installs the watch app on the watch: Settings → Smart Watch Features → Android Wear
   Integration → Install the watch app. It pairs once with the watch's wireless debugging (Wear OS 3
   and later) or uses adb over Wi-Fi (Wear OS 2), sends the watch app the phone app carries, and

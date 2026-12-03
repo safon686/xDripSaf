@@ -314,7 +314,7 @@
     <string name="watch_install_pairing">Pairing…</string>
     <string name="watch_install_paired">Paired. Now enter the address shown on the Wireless debugging screen and tap Install.</string>
     <string name="watch_install_installing">Installing…</string>
-    <string name="watch_install_installed">Installed. The watch app opens on the watch: allow notifications if it asks, so that alerts reach you.</string>
+    <string name="watch_install_installed">Installed, and the watch app is open on the watch. Allow notifications when the watch asks: without them, alerts do not reach you. If the watch shows a notice about an older version of Android instead, tap OK, then open xDrip from the watch\'s app list once more to get the question.</string>
     <string name="watch_install_no_watch_app">This build of xDrip carries no watch app.</string>
     <string name="watch_install_failed">Failed: %1$s</string>
 
