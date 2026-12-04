@@ -11,6 +11,8 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utils.GetWearApk;
 
+import java.util.concurrent.TimeoutException;
+
 // Installs the watch app from this phone: pairs with the watch's wireless debugging once, then
 // sends the watch app this phone app carries and opens it on the watch.
 public class WatchInstallActivity extends BaseAppCompatActivity {
@@ -48,7 +50,17 @@ public class WatchInstallActivity extends BaseAppCompatActivity {
         }
         final String code = pairingCode.getText().toString();
         run(getString(R.string.watch_install_pairing), () -> {
-            WatchInstaller.pair(getApplicationContext(), target, code);
+            // The watch can accept the pairing and still leave the phone waiting, so neither a
+            // timeout nor an error is reported as a failure: Install shows whether it took effect.
+            try {
+                WatchInstaller.pair(getApplicationContext(), target, code);
+            } catch (TimeoutException e) {
+                UserError.Log.e(TAG, "Pairing did not finish in time");
+                return getString(R.string.watch_install_pair_timeout);
+            } catch (Exception e) {
+                UserError.Log.e(TAG, "Pairing ended with an error: " + e);
+                return getString(R.string.watch_install_pair_error, reason(e));
+            }
             return getString(R.string.watch_install_paired);
         });
     }
@@ -90,6 +102,7 @@ public class WatchInstallActivity extends BaseAppCompatActivity {
             }
             final String result = message;
             JoH.runOnUiThread(() -> {
+                if (isDestroyed()) return;
                 status.setText(result);
                 setBusy(false);
             });
@@ -105,13 +118,17 @@ public class WatchInstallActivity extends BaseAppCompatActivity {
         status.setText(failure(e));
     }
 
+    private String failure(Exception e) {
+        return getString(R.string.watch_install_failed, reason(e));
+    }
+
     // libadb-android reports a failed connection as an IOException without a message; its cause
     // says what happened, e.g. that the watch refused the connection.
-    private String failure(Exception e) {
+    private static String reason(Throwable e) {
         Throwable shown = e;
         while (shown.getMessage() == null && shown.getCause() != null) {
             shown = shown.getCause();
         }
-        return getString(R.string.watch_install_failed, shown.getMessage() != null ? shown.getMessage() : shown.toString());
+        return shown.getMessage() != null ? shown.getMessage() : shown.toString();
     }
 }

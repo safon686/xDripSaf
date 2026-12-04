@@ -24,7 +24,8 @@ Based on upstream `bc85cfc41` (2026-11-30).
 - The phone app installs the watch app on the watch: Settings → Smart Watch Features → Android Wear
   Integration → Install the watch app. It pairs once with the watch's wireless debugging (Wear OS 3
   and later) or uses adb over Wi-Fi (Wear OS 2), sends the watch app the phone app carries, and
-  opens it on the watch.
+  opens it on the watch. If the pairing gets no answer within 15 seconds, it says the watch may
+  already be paired and to tap Install. Its screen is also in Russian.
 
 ### Changed
 

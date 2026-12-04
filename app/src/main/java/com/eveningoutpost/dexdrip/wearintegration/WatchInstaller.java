@@ -11,6 +11,11 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import io.github.muntashirakon.adb.AdbStream;
 
@@ -23,6 +28,8 @@ public class WatchInstaller {
     // The watch app's launcher activity. Opening it the way a launcher does makes Android 13 and
     // later ask for the notification permission, which the watch app needs for its alerts.
     private static final String WATCH_LAUNCHER_ACTIVITY = "com.eveningoutpost.dexdrip.NWPreferences";
+    // Pairing takes a few seconds; one still waiting after this is stuck.
+    static final long PAIRING_TIMEOUT_MS = TimeUnit.SECONDS.toMillis(15);
 
     public static final class Address {
         public final String host;
@@ -58,11 +65,43 @@ public class WatchInstaller {
         return new Address(host, port);
     }
 
+    // Throws TimeoutException when the watch does not finish the pairing within PAIRING_TIMEOUT_MS.
+    // The watch can accept the pairing and still leave the phone waiting, so a timeout does not
+    // mean that the pairing failed.
     public static void pair(@NonNull Context context, @NonNull Address address, @NonNull String code) throws Exception {
-        try (WatchAdbConnectionManager manager = new WatchAdbConnectionManager(context)) {
-            if (!manager.pair(address.host, address.port, code.trim())) {
-                throw new IOException("Pairing was refused");
+        // Made here, before the wait starts, so the key is complete on disk when the user taps Install.
+        final WatchAdbConnectionManager manager = new WatchAdbConnectionManager(context);
+        callWithin(PAIRING_TIMEOUT_MS, () -> {
+            // The task closes the manager, so a pairing left behind by a timeout still has its key.
+            try (WatchAdbConnectionManager owned = manager) {
+                if (!owned.pair(address.host, address.port, code.trim())) {
+                    throw new IOException("Pairing was refused");
+                }
             }
+            return null;
+        });
+    }
+
+    // libadb-android 3.1.1 gives pairing no time limit and does not hand out its socket: setTimeout()
+    // is not applied to pair(), and the socket is a local of PairingConnectionCtx, so a call to
+    // pair() can be neither limited nor cancelled. Instead, it runs on a daemon thread of its own.
+    // After the limit this throws TimeoutException and the thread is left to end when the call
+    // does, without holding the process or touching the screen.
+    static void callWithin(long timeoutMillis, @NonNull Callable<?> task) throws Exception {
+        final FutureTask<Object> future = new FutureTask<>(task::call);
+        final Thread thread = new Thread(future, TAG + "-call");
+        thread.setDaemon(true);
+        thread.start();
+        try {
+            future.get(timeoutMillis, TimeUnit.MILLISECONDS);
+        } catch (ExecutionException e) {
+            final Throwable cause = e.getCause();
+            if (cause instanceof Exception) throw (Exception) cause;
+            if (cause instanceof Error) throw (Error) cause;
+            throw e;
+        } catch (TimeoutException e) {
+            future.cancel(true);
+            throw e;
         }
     }
 

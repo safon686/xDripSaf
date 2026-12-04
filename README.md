@@ -28,12 +28,11 @@ Done, not yet released (details in [CHANGELOG.md](CHANGELOG.md)):
 - The watch app updates itself from the phone, with one confirmation on the watch.
 - The watch app asks for the notification permission on Android 13 and later.
 - The phone app installs the watch app on the watch over the watch's wireless debugging; tried on
-  emulators so far.
+  emulators and on a Wear OS watch.
 
 Next:
 
-- Try the watch installer on real phones and watches, including Android 8 and 9 phones and Wear OS 2
-  watches.
+- Try the watch installer on Android 8 and 9 phones and on Wear OS 2 watches.
 
 Planned:
 
@@ -66,7 +65,8 @@ Planned:
   Android installs an update only over an app signed with the same key.
 - Upstream's date tags (for example `2026.10.23`) belong to xDrip+ and are not this fork's
   versions.
-- No version has been tagged yet.
+- No version has been released yet. Pre-releases for trying the next version are published under
+  Releases.
 
 ## Safety
 

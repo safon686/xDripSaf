@@ -314,9 +314,11 @@
     <string name="watch_install_pairing">Pairing…</string>
     <string name="watch_install_paired">Paired. Now enter the address shown on the Wireless debugging screen and tap Install.</string>
     <string name="watch_install_installing">Installing…</string>
-    <string name="watch_install_installed">Installed, and the watch app is open on the watch. Allow notifications when the watch asks: without them, alerts do not reach you. If it does not ask, open xDrip from the watch\'s app list.</string>
+    <string name="watch_install_installed">Installed, and the watch app is open on the watch. Allow notifications when the watch asks: without them, alerts do not reach you. On a round screen the buttons may be below the visible edge: scroll down to Allow. If it does not ask, open the watch app from the watch\'s app list.</string>
     <string name="watch_install_no_watch_app">This build of xDrip carries no watch app.</string>
     <string name="watch_install_failed">Failed: %1$s</string>
+    <string name="watch_install_pair_timeout">The watch did not answer in time. It may already be paired: tap Install. If Install fails, check the pairing code and tap Pair again.</string>
+    <string name="watch_install_pair_error">Pairing ended with an error (%1$s). The watch may already be paired: tap Install. If Install fails, check the pairing code and tap Pair again.</string>
 
     <string name="pebble_integration">Pebble Integration</string>
     <string name="send_data_to_pebble_watchface">Send data to Pebble Watchface.</string>

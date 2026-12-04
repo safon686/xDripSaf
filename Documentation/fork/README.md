@@ -86,6 +86,9 @@ Settings → Smart Watch Features → Android Wear Integration → Install the w
   launcher does. Wear OS 2 watches use adb over Wi-Fi on port 5555 instead, with no pairing code.
 - The phone keeps its adb key in the app's private files (`files/watch_adb`), so a paired watch
   accepts it again. The watch lists it under Paired devices, where it can be removed.
+- A watch can accept the pairing while the phone is still waiting for its answer, and
+  libadb-android gives pairing no time limit. The installer waits 15 seconds, then says the watch
+  may already be paired and to tap Install; the abandoned pairing call ends on its own thread.
 - Libraries: [libadb-android](https://github.com/MuntashirAkon/libadb-android) (GPL-3.0-or-later or
   Apache-2.0) for the adb protocol and pairing, and
   [Conscrypt](https://github.com/google/conscrypt) (Apache-2.0), because pairing and the connection

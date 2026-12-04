@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian text of strings that exist only in xDripSaf. Kept apart from strings-ru.xml, which the
+     translation sync in crowdin.yml rewrites as a whole. -->
+<resources>
+    <string name="title_install_watch_app">Установить приложение на часы</string>
+    <string name="summary_install_watch_app">Установить xDrip на часы с этого телефона через беспроводную отладку на часах</string>
+    <string name="watch_install_instructions">Телефон и часы должны быть в одной сети Wi-Fi.\n\nWear OS 3 и новее: на часах откройте «Настройки», «Параметры разработчика», «Беспроводная отладка». Включите её и нажмите «Подключить новое устройство». Введите адрес и код, которые показывают часы, и нажмите «Сопряжение». Затем введите адрес с экрана «Беспроводная отладка» (у него другой порт) и нажмите «Установить».\n\nWear OS 2: включите «Отладку по ADB» и «Отладку по Wi-Fi», введите адрес, который показывают часы (порт 5555), нажмите «Установить» и разрешите на часах доступ для этого телефона.\n\nКогда приложение установится, выключите беспроводную отладку на часах.</string>
+    <string name="watch_install_pairing_address">Адрес для сопряжения, например 192.168.1.20:37155</string>
+    <string name="watch_install_pairing_code">Код сопряжения</string>
+    <string name="watch_install_pair">Сопряжение</string>
+    <string name="watch_install_address">Адрес беспроводной отладки, например 192.168.1.20:41234</string>
+    <string name="watch_install_install">Установить</string>
+    <string name="watch_install_pairing">Сопряжение…</string>
+    <string name="watch_install_paired">Сопряжение выполнено. Теперь введите адрес с экрана «Беспроводная отладка» и нажмите «Установить».</string>
+    <string name="watch_install_installing">Установка…</string>
+    <string name="watch_install_installed">Приложение установлено и открыто на часах. Когда часы спросят, разрешите уведомления: без них оповещения до вас не дойдут. На круглом экране кнопки могут оказаться ниже видимой части: прокрутите вниз до «Разрешить». Если вопроса нет, откройте приложение из списка приложений на часах.</string>
+    <string name="watch_install_no_watch_app">В этой сборке xDrip нет приложения для часов.</string>
+    <string name="watch_install_failed">Ошибка: %1$s</string>
+    <string name="watch_install_pair_timeout">Часы не ответили вовремя. Возможно, сопряжение уже выполнено: нажмите «Установить». Если установка не пойдёт, проверьте код и нажмите «Сопряжение» ещё раз.</string>
+    <string name="watch_install_pair_error">Сопряжение закончилось ошибкой (%1$s). Возможно, оно уже выполнено: нажмите «Установить». Если установка не пойдёт, проверьте код и нажмите «Сопряжение» ещё раз.</string>
+</resources>
