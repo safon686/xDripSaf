@@ -2,6 +2,32 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="preferenceScreen">
+    <!-- Opens the treatment screens that have no entry of their own in the watch's app list -->
+    <PreferenceCategory
+        android:key="treatments_category"
+        android:selectable="false"
+        android:title="@string/pref_xdrip_treatments">
+
+        <Preference
+            android:key="open_keypad_treatment"
+            android:summary="@string/pref_summary_keypad_treatment"
+            android:title="@string/title_activity_keypad">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetClass="com.eveningoutpost.dexdrip.KeypadInputActivity"
+                android:targetPackage="@string/local_target_package" />
+        </Preference>
+        <Preference
+            android:key="open_spoken_treatment"
+            android:summary="@string/pref_summary_spoken_treatment"
+            android:title="@string/title_activity_simulation">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetClass="com.eveningoutpost.dexdrip.Simulation"
+                android:targetPackage="@string/local_target_package" />
+        </Preference>
+    </PreferenceCategory>
+
     <PreferenceCategory
         android:key="collection_category"
         android:selectable="false"

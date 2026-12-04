@@ -2,11 +2,42 @@ apply plugin: 'com.android.application'
 //apply from: '../app/token-replace.gradle'
 apply from: '../common.gradle'
 
+// What the watch lists show for this app: the app list, the watch face picker and the complication
+// list. With upstream's own application id the names stay as upstream has them; with any other id
+// they carry the fork's name, so that the two apps can be told apart when both are on one watch.
+// The launcher icon follows the same switch.
+def upstreamId = xdripApplicationId == 'com.eveningoutpost.dexdrip'
+def watchNames = upstreamId ? [
+        app_name                 : "XDrip Prefs.",
+        label_xdrip              : "XDrip",
+        label_xdrip_large        : "XDrip(Large)",
+        label_xdrip_big_chart    : "XDrip(BigChart)",
+        label_xdrip_circle       : "XDrip(Circle)",
+        label_xdrip_activity     : "XDrip Prefs.",
+        label_xdrip_snooze       : "Snooze Alert",
+        label_xdrip_complication : "xDrip Complication Provider",
+        app_settings             : "XDrip Settings",
+] : [
+        app_name                 : "xDripSaf",
+        label_xdrip              : "xDripSaf",
+        label_xdrip_large        : "xDripSaf Large",
+        label_xdrip_big_chart    : "xDripSaf Big Chart",
+        label_xdrip_circle       : "xDripSaf Circle",
+        label_xdrip_activity     : "xDripSaf",
+        label_xdrip_snooze       : "xDripSaf Snooze",
+        label_xdrip_complication : "xDripSaf Complication",
+        app_settings             : "xDripSaf Settings",
+]
+def watchIcon = upstreamId ? "@drawable/ic_icon" : "@drawable/ic_icon_saf"
+
 android {
     compileSdkVersion 36
     lintOptions {
         checkReleaseBuilds false
 //        abortOnError false
+        // values-ru translates the notification channel names only and the rest falls back to the
+        // default language; the phone app disables the same check
+        disable 'MissingTranslation'
     }
     defaultConfig {
         applicationId xdripApplicationId
@@ -25,12 +56,8 @@ android {
         buildConfigField "int", "targetSDK", targetSdkVersion.mApiLevel.toString()
 
         resValue "string", "local_target_package", xdripApplicationId
-        resValue "string", "label_xdrip", "XDrip"
-        resValue "string", "label_xdrip_large", "XDrip(Large)"
-        resValue "string", "label_xdrip_big_chart", "XDrip(BigChart)"
-        resValue "string", "label_xdrip_circle", "XDrip(Circle)"
-        resValue "string", "label_xdrip_activity", "XDrip Prefs."
-        resValue "string", "app_settings", "XDrip Settings"
+        watchNames.each { name, label -> resValue "string", name, label }
+        manifestPlaceholders = [watchIcon: watchIcon]
         resValue "string", "build_version_name", "Version: $versionName"
     }
 

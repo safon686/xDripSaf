@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glucose_level_notifications">Оповещения об уровне глюкозы</string>
+    <string name="other_alert_notifications">Прочие оповещения</string>
+    <string name="general_notifications">Общие уведомления</string>
+</resources>

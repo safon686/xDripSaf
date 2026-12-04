@@ -62,6 +62,10 @@ Platform changes that matter here:
   backup therefore also accept the file xDrip+ writes, `com.eveningoutpost.dexdrip_preferences.xml`,
   and load it as the build's own settings; the build's own file wins when both are there
   (`PreferencesFileName`). The "all settings" QR code still needs the server (see the table).
+- On the watch a build with another id shows its own names and a blue drop icon in the app list,
+  the watch face picker and the complication list ("xDripSaf Circle", "xDripSaf Complication"), so
+  it can be told apart from xDrip+'s watch app on the same watch. The names are set in one map,
+  `watchNames` in `wear/build.gradle`; a build with upstream's id keeps upstream's names and icon.
 
 ## Watch app at target SDK 28
 

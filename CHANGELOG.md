@@ -30,6 +30,10 @@ Based on upstream `bc85cfc41` (2026-11-30).
   is found, and restoring a backup accept the settings file xDrip+ writes
   (`com.eveningoutpost.dexdrip_preferences.xml`). Before, the import failed, and a backup from
   xDrip+ restored the data but skipped the settings without a message.
+- The watch app carries the fork's name and a blue drop icon in the watch's app list, watch face
+  picker and complication list ("xDripSaf Circle", "xDripSaf Large" and so on), so it can be told
+  apart from xDrip+'s watch app on the same watch. A build with upstream's id keeps upstream's
+  names and icon.
 
 ### Changed
 
@@ -41,5 +45,9 @@ Based on upstream `bc85cfc41` (2026-11-30).
   Android no longer warns that it was built for an older version. Its notifications use channels:
   glucose alerts, other alerts and general. See [Documentation/fork/README.md](Documentation/fork/README.md).
 - "Force update" on the watch no longer needs adb.
+- The watch's app list shows two entries of the watch app instead of four: its settings and the
+  quick snooze. Keypad Treatment and Spoken Treatment open from a new section at the top of the
+  watch settings; Keypad Treatment also opens from the watch face's menu, as before. The watch's
+  notification channels have Russian names.
 - The phone APK is about 5 MB larger: it carries Conscrypt, which the watch installer needs on
   Android 8 and 9.
