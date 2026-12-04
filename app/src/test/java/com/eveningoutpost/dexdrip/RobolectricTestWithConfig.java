@@ -1,9 +1,15 @@
 package com.eveningoutpost.dexdrip;
 
+import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
+
+import com.activeandroid.ActiveAndroid;
+import com.activeandroid.Cache;
+import com.activeandroid.TableInfo;
 
 import okhttp3.OkHttp;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -37,6 +43,33 @@ public abstract class RobolectricTestWithConfig {
         OkHttp.INSTANCE.initialize(RuntimeEnvironment.getApplication());
 
         xdrip.checkAppContext(RuntimeEnvironment.application);
+    }
+
+    /**
+     * ActiveAndroid keeps its database for the life of the test JVM, not of one test, so whatever a
+     * test saved would reach the test that runs after it. Empty every model table once the test and
+     * its own tear-down are done. The name differs from the usual {@code tearDown} so that a subclass
+     * method of that name does not override this one.
+     */
+    @After
+    public void emptyDatabaseAfterTest() {
+        if (!Cache.isInitialized()) {
+            return;
+        }
+        final SQLiteDatabase database = ActiveAndroid.getDatabase();
+        database.beginTransaction();
+        try {
+            // Rows point at each other (a calibration at its sensor). With this pragma SQLite checks
+            // the references at commit, when every table is empty, so the order of the deletes is free.
+            database.execSQL("PRAGMA defer_foreign_keys = ON");
+            for (final TableInfo table : Cache.getTableInfos()) {
+                database.execSQL("DELETE FROM " + table.getTableName());
+            }
+            database.setTransactionSuccessful();
+        } finally {
+            database.endTransaction();
+        }
+        ActiveAndroid.clearCache();
     }
 
     /** Print all log messages for given tag */

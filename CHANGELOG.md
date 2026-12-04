@@ -51,3 +51,8 @@ Based on upstream `bc85cfc41` (2026-11-30).
   notification channels have Russian names.
 - The phone APK is about 5 MB larger: it carries Conscrypt, which the watch installer needs on
   Android 8 and 9.
+
+### Fixed
+
+- The initial calibration no longer ends with an invalid slope and a discarded result when both of
+  its calibrations are saved within the same millisecond.

@@ -892,7 +892,9 @@ public class Calibration extends Model {
     private double calculateWeight() {
         double firstTimeStarted = Calibration.first().sensor_age_at_time_of_estimation;
         double lastTimeStarted = Calibration.last().sensor_age_at_time_of_estimation;
-        double time_percentage = Math.min(((sensor_age_at_time_of_estimation - firstTimeStarted) / (lastTimeStarted - firstTimeStarted)) / (.85), 1);
+        final double timeSpan = lastTimeStarted - firstTimeStarted;
+        // No time between the first and the last calibration: each one is the newest, so it gets the weight the newest gets otherwise
+        double time_percentage = (timeSpan == 0) ? 1 : Math.min(((sensor_age_at_time_of_estimation - firstTimeStarted) / timeSpan) / (.85), 1);
         time_percentage = (time_percentage + .01);
         Log.i(TAG, "CALIBRATIONS TIME PERCENTAGE WEIGHT: " + time_percentage);
         return Math.max((((((slope_confidence + sensor_confidence) * (time_percentage))) / 2) * 100), 1);
