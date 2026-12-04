@@ -24,6 +24,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
 import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utils.CipherUtils;
+import com.eveningoutpost.dexdrip.utils.PreferencesFileName;
 import com.eveningoutpost.dexdrip.utils.SdcardImportExport;
 import com.eveningoutpost.dexdrip.xdrip;
 
@@ -349,8 +350,8 @@ public class Backup {
 
         val s = new File(sourcePath);
         UserError.Log.d(TAG, "Processing final destination: " + s.getName());
-        switch (s.getName()) {
-            case BuildConfig.APPLICATION_ID + "_preferences.xml":
+        switch (PreferencesFileName.toOwn(s.getName(), BuildConfig.APPLICATION_ID)) {
+            case BuildConfig.APPLICATION_ID + PreferencesFileName.SUFFIX:
                 moveIt(sourcePath, getPreferencesPath());
                 break;
             case "DexDrip.db":

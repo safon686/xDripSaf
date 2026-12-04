@@ -57,6 +57,11 @@ Platform changes that matter here:
 - Broadcasts stay the same in both builds: the `com.eveningoutpost.dexdrip.*` actions other apps
   use. A sender that sets the package `com.eveningoutpost.dexdrip` reaches only a build with
   upstream's id.
+- Android names an app's settings file after its id, and an export or a backup keeps that name.
+  Loading settings from storage, the restore offered when an export is found, and restoring a
+  backup therefore also accept the file xDrip+ writes, `com.eveningoutpost.dexdrip_preferences.xml`,
+  and load it as the build's own settings; the build's own file wins when both are there
+  (`PreferencesFileName`). The "all settings" QR code still needs the server (see the table).
 
 ## Watch app at target SDK 28
 

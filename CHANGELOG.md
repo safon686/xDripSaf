@@ -26,6 +26,10 @@ Based on upstream `bc85cfc41` (2026-11-30).
   and later) or uses adb over Wi-Fi (Wear OS 2), sends the watch app the phone app carries, and
   opens it on the watch. If the pairing gets no answer within 15 seconds, it says the watch may
   already be paired and to tap Install. Its screen is also in Russian.
+- Settings come over from xDrip+: loading settings from storage, the restore offered when an export
+  is found, and restoring a backup accept the settings file xDrip+ writes
+  (`com.eveningoutpost.dexdrip_preferences.xml`). Before, the import failed, and a backup from
+  xDrip+ restored the data but skipped the settings without a message.
 
 ### Changed
 

@@ -41,7 +41,9 @@ public class SdcardImportExport extends BaseAppCompatActivity {
     private final static String TAG = "jamorham sdcard";
     private final static int MY_PERMISSIONS_REQUEST_STORAGE = 104;
     public final static int TRIGGER_RESTORE_PERMISSIONS_REQUEST_STORAGE = 9104;
-    public final static String PREFERENCES_FILE = "shared_prefs/" + xdrip.getAppContext().getString(R.string.local_target_package) + "_preferences.xml";
+    private final static String APPLICATION_ID = xdrip.getAppContext().getString(R.string.local_target_package);
+    private final static String PREFERENCES_FOLDER = "shared_prefs";
+    public final static String PREFERENCES_FILE = PREFERENCES_FOLDER + "/" + PreferencesFileName.of(APPLICATION_ID);
     private final static String EXPORT_FOLDER = "xDrip-export";
     private static boolean backupDismissed;
     //private static Activity activity;
@@ -256,7 +258,7 @@ public class SdcardImportExport extends BaseAppCompatActivity {
 
     // restore settings backup if there is one, produce dialogs for prompting and permissions as required
     public static boolean handleBackup(final Activity activity) {
-        final List<String> results = findAnyBackups(activity);
+        final List<String> results = findAnyBackups();
         if (!backupDismissed && (results != null) && (results.size() > 0)) {
             Log.e(TAG, "Found: " + results.size() + " backup files");
 
@@ -288,7 +290,7 @@ public class SdcardImportExport extends BaseAppCompatActivity {
     }
 
     public static void restoreSettingsNow(Activity activity) {
-        final List<String> results = findAnyBackups(activity);
+        final List<String> results = findAnyBackups();
         if ((results != null) && (results.size() > 0)) {
             JoH.static_toast_long("Restoring Settings");
             if (copyPreferencesFileBack(activity, results.get(0))) {
@@ -301,22 +303,21 @@ public class SdcardImportExport extends BaseAppCompatActivity {
         }
     }
 
-    private static List<String> findAnyBackups(Context context) {
+    private static List<String> findAnyBackups() {
         final ArrayList<String> results = new ArrayList<>();
 
-        final File dest_file = new File(context.getFilesDir().getParent() + "/" + PREFERENCES_FILE);
-        final File source_file = new File(getCustomSDcardpath() + "/" + dest_file.getName());
-        final File source_file_xdrip = new File(getxDripCustomSDcardpath() + "/" + dest_file.getName());
+        final File source_file = PreferencesFileName.find(new File(getCustomSDcardpath()), APPLICATION_ID);
+        final File source_file_xdrip = PreferencesFileName.find(new File(getxDripCustomSDcardpath()), APPLICATION_ID);
 
         if (source_file.exists()) results.add(source_file.getAbsolutePath());
         if (source_file_xdrip.exists()) results.add(source_file_xdrip.getAbsolutePath());
 
         final List<String> sdfolders = listAllDirectories("/storage", 2);
         for (String folder : sdfolders) {
-            final String final_patha = folder + "/" + EXPORT_FOLDER + "/" + PREFERENCES_FILE;
-            final String final_pathb = folder + "/" + PREFERENCES_FILE;
-            if (new File(final_patha).exists()) results.add(final_patha);
-            if (new File(final_pathb).exists()) results.add(final_pathb);
+            final File final_patha = PreferencesFileName.find(new File(folder + "/" + EXPORT_FOLDER + "/" + PREFERENCES_FOLDER), APPLICATION_ID);
+            final File final_pathb = PreferencesFileName.find(new File(folder + "/" + PREFERENCES_FOLDER), APPLICATION_ID);
+            if (final_patha.exists()) results.add(final_patha.getAbsolutePath());
+            if (final_pathb.exists()) results.add(final_pathb.getAbsolutePath());
         }
         return results;
     }
@@ -367,8 +368,8 @@ public class SdcardImportExport extends BaseAppCompatActivity {
 
     private boolean dataFromSDcopy(String filename) {
         File dest_file = new File(getFilesDir().getParent() + "/" + filename);
-        File source_file = new File(getCustomSDcardpath() + "/" + dest_file.getName());
-        File source_file_xdrip = new File(getxDripCustomSDcardpath() + "/" + dest_file.getName());
+        File source_file = PreferencesFileName.find(new File(getCustomSDcardpath()), APPLICATION_ID);
+        File source_file_xdrip = PreferencesFileName.find(new File(getxDripCustomSDcardpath()), APPLICATION_ID);
         Log.d(TAG, source_file.toString() + " or " + source_file_xdrip.toString() + " to: " + dest_file.toString());
 
 
