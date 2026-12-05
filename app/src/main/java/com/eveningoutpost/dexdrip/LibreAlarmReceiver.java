@@ -55,6 +55,11 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
     private static long sensorAge = 0;
     private static long timeShiftNearest = -1;
     public static final String LIBRE_SOURCE_INFO = "Libre2";
+    // History is interpolated and stored at 5 minutes whatever the live sample period is, otherwise a
+    // live period of 1 minute would fill it with five times as many interpolated points
+    private static final long HISTORY_PERIOD = Constants.MINUTE_IN_MS * 5;
+    // the same share of the period that DexCollectionType.getCurrentDeduplicationPeriod() keeps
+    private static final long HISTORY_DEDUPLICATION_PERIOD = HISTORY_PERIOD - (HISTORY_PERIOD / 6);
 
     public static void clearSensorStats() {
         Pref.setInt("nfc_sensor_age", 0); // reset for nfc sensors
@@ -69,7 +74,7 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
         return Pref.getString("calibrate_external_libre_2_algorithm_type","calibrate_raw").equals("calibrate_glucose");
     }
 
-    private static void createBGfromGD(GlucoseData gd, boolean use_smoothed_data, boolean quick) {
+    private static void createBGfromGD(GlucoseData gd, boolean use_smoothed_data, boolean quick, long deduplicationPeriod) {
         final double converted;
         String sourceInfo = null;
         if (useGlucoseAsRaw()) {
@@ -105,7 +110,7 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
                 if ((gd.realDate < oldest) || (oldest == -1)) oldest = gd.realDate;
                 if ((gd.realDate > newest) || (newest == -1)) newest = gd.realDate;
 
-                if (BgReading.getForPreciseTimestamp(gd.realDate, DexCollectionType.getCurrentDeduplicationPeriod(), false) == null) {
+                if (BgReading.getForPreciseTimestamp(gd.realDate, deduplicationPeriod, false) == null) {
                     Log.d(TAG, "Creating bgreading at: " + JoH.dateTimeText(gd.realDate));
                     BgReading.create(converted, converted, xdrip.getAppContext(), gd.realDate, quick, sourceInfo); // quick lite insert
                 } else {
@@ -269,7 +274,7 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
                         continue;
                     }
                     if (use_raw) {
-                        createBGfromGD(gd, use_smoothed_data, false); // not quick for recent
+                        createBGfromGD(gd, use_smoothed_data, false, segmentation_timeslice); // not quick for recent
                     } else {
                         BgReading.bgReadingInsertFromInt(use_smoothed_data ? gd.glucoseLevelSmoothed : gd.glucoseLevel, gd.realDate, segmentation_timeslice, true, LIBRE_SOURCE_INFO);
                     }
@@ -287,7 +292,7 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
 
 
     public static void insertFromHistory(final List<GlucoseData> mHistory, final boolean use_raw) {
-        val timeslice = DexCollectionType.getCurrentDeduplicationPeriod();
+        val timeslice = HISTORY_DEDUPLICATION_PERIOD;
         if ((mHistory != null) && (mHistory.size() > 1)) {
             Collections.sort(mHistory);
             //applyTimeShift(mTrend, shiftx);
@@ -300,7 +305,7 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
                 if (use_raw) {
                     polyyList.add((double) gd.glucoseLevelRaw);
                     // For history, data is already averaged, no need for us to use smoothed data
-                    createBGfromGD(gd, false, true);
+                    createBGfromGD(gd, false, true, timeslice);
                 } else {
                     polyyList.add((double) gd.glucoseLevel);
                     // add in the actual value
@@ -310,7 +315,7 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
                 }
             }
 
-            val period = DexCollectionType.getCurrentSamplePeriod();
+            val period = HISTORY_PERIOD;
 
             //ConstrainedSplineInterpolator splineInterp = new ConstrainedSplineInterpolator();
             final SplineInterpolator splineInterp = new SplineInterpolator();
@@ -330,7 +335,7 @@ public class LibreAlarmReceiver extends BroadcastReceiver {
                             Log.d(TAG, "Spline: " + JoH.dateTimeText((long) ptime) + " value: " + (int) polySplineF.value(ptime));
                         if (use_raw) {
                             // Here we do not use smoothed data, since data is already smoothed for the history
-                            createBGfromGD(new GlucoseData((int) polySplineF.value(ptime), ptime), false, true);
+                            createBGfromGD(new GlucoseData((int) polySplineF.value(ptime), ptime), false, true, timeslice);
                         } else {
                             BgReading.bgReadingInsertFromInt((int) polySplineF.value(ptime), ptime, timeslice, false, LIBRE_SOURCE_INFO);
                         }

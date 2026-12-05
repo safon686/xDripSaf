@@ -39,6 +39,7 @@ import com.eveningoutpost.dexdrip.calibrations.CalibrationAbstract;
 import com.eveningoutpost.dexdrip.calibrations.PluggableCalibration;
 import com.eveningoutpost.dexdrip.insulin.opennov.Options;
 import com.eveningoutpost.dexdrip.processing.SmootherFactory;
+import com.eveningoutpost.dexdrip.stats.FiveMinuteSamples;
 import com.eveningoutpost.dexdrip.store.FastStore;
 import com.eveningoutpost.dexdrip.store.KeyStore;
 import com.eveningoutpost.dexdrip.ui.classifier.NoteClassifier;
@@ -254,7 +255,8 @@ public class BgGraphBuilder {
 
         if ((end - start) > 80000000) {
             try {
-                capturePercentage = ((bgReadings.size() * 100) / ((end - start) / 300000));
+                // readings thinned to 5 minutes apart, not all of them, so readings more often than every 5 minutes stay at 100%
+                capturePercentage = ((FiveMinuteSamples.countThinned(bgReadings) * 100) / ((end - start) / FiveMinuteSamples.SLOT_MS));
                 //Log.d(TAG, "CPTIMEPERIOD: " + Long.toString(end - start) + " percentage: " + JoH.qs(capturePercentage));
             } catch (Exception e) {
                 capturePercentage = -1; // invalid reading

@@ -213,6 +213,8 @@ public class FirstPageFragment extends Fragment {
                 // https://github.com/nightscout/cgm-remote-monitor/blob/master/lib/report_plugins/glucosedistribution.js#L150
                 List<BgReadingStats> bgListByTime = DBSearchUtil.getFilteredReadingsWithFallback(false);
 
+                // The index and the cleaning below are defined for readings 5 minutes apart
+                bgListByTime = FiveMinuteSamples.thin(bgListByTime);
                 bgListByTime = pass1DataCleaning(bgListByTime);
                 bgListByTime = pass2DataCleaning(bgListByTime);
 

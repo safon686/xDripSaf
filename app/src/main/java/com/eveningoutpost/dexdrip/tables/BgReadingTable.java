@@ -20,10 +20,10 @@ import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.NavigationDrawerFragment;
 import com.eveningoutpost.dexdrip.R;
+import com.eveningoutpost.dexdrip.stats.FiveMinuteSamples;
 import com.eveningoutpost.dexdrip.utilitymodels.BgGraphBuilder;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
-import com.eveningoutpost.dexdrip.utils.DexCollectionType;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -79,7 +79,11 @@ public class BgReadingTable extends BaseListActivity implements NavigationDrawer
     private int total;
 
     private void parseDataForStats(List<BgReading> list) {
-        long cutoff = JoH.tsl() - Constants.DAY_IN_MS;
+        total = 0;
+        backfilled = 0;
+        missing = 0;
+        final long now = JoH.tsl();
+        long cutoff = now - Constants.DAY_IN_MS;
         long oldest = 0;
         for (val item : list) {
             if (item.timestamp < cutoff) break;
@@ -91,8 +95,11 @@ public class BgReadingTable extends BaseListActivity implements NavigationDrawer
         }
 
         if (total > 0) {
-            val expectedReadings = (JoH.tsl() - oldest) / DexCollectionType.getCurrentSamplePeriod();
-            missing = (int) (expectedReadings - total);
+            // Missing is counted in 5-minute readings whatever the live period is: the readings a 5-minute source
+            // would have given are those that remain after thinning, so a gap shorter than 5 minutes in 1-minute
+            // readings is not missing anything.
+            val expectedReadings = (now - oldest) / FiveMinuteSamples.SLOT_MS;
+            missing = (int) (expectedReadings - FiveMinuteSamples.countThinned(list.subList(0, total)));
         }
 
     }

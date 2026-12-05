@@ -11,6 +11,8 @@ import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created by adrian on 23/01/16.
@@ -32,6 +34,7 @@ public class StatsResult {
     private final long from;
     private final long to;
     private long possibleCaptures;
+    private int capturedReadings;
     private static final String TAG = "jamorham StatsResult";
 
 
@@ -89,9 +92,19 @@ public class StatsResult {
             avg = 0;
         }
 
-        possibleCaptures = (to - from) / (5*60*1000);
+        possibleCaptures = (to - from) / FiveMinuteSamples.SLOT_MS;
         //while already in the next 5 minutes, a package could already have arrived.
-        if ((to - from) % (5*60*1000) != 0) possibleCaptures += 1;
+        if ((to - from) % FiveMinuteSamples.SLOT_MS != 0) possibleCaptures += 1;
+
+        // Count the counted readings that remain after thinning to 5 minutes apart, not all of them: readings
+        // that arrive more often than every 5 minutes must not take the capture past 100%.
+        cursor= db.rawQuery("select timestamp from bgreadings  where timestamp >= " + from + " AND timestamp <= " + to + " AND ((calculated_value >= " + low + " AND calculated_value <= " + high + ") OR (calculated_value > " + DBSearchUtil.CUTOFF + " AND calculated_value < " + low + ") OR calculated_value > " + high + ") AND snyced == 0 order by timestamp", null);
+        final long[] timestamps = new long[cursor.getCount()];
+        for (int i = 0; cursor.moveToNext(); i++) {
+            timestamps[i] = cursor.getLong(0);
+        }
+        cursor.close();
+        capturedReadings = FiveMinuteSamples.countThinned(timestamps);
 
     }
 
@@ -142,18 +155,32 @@ public class StatsResult {
             if(getTotalReadings() > 0){
                 int totalReadings = getTotalReadings();
                 double NormalReadingspct = getIn()*100/getTotalReadings();
-                Cursor cursor= Cache.openDatabase().rawQuery("select calculated_value from bgreadings where timestamp >= " + from + " AND timestamp <= " + to + " AND calculated_value > " + DBSearchUtil.CUTOFF + " AND snyced == 0", null);
-                cursor.moveToFirst();
-                double glucoseFirst = cursor.getDouble(0);
+                Cursor cursor= Cache.openDatabase().rawQuery("select timestamp, calculated_value from bgreadings where timestamp >= " + from + " AND timestamp <= " + to + " AND calculated_value > " + DBSearchUtil.CUTOFF + " AND snyced == 0", null);
+                final List<BgReadingStats> readings = new ArrayList<>(cursor.getCount());
+                while (cursor.moveToNext()) {
+                    final BgReadingStats reading = new BgReadingStats();
+                    reading.timestamp = cursor.getLong(0);
+                    reading.calculated_value = cursor.getDouble(1);
+                    readings.add(reading);
+                }
+                cursor.close();
+                // The index is defined for readings 5 minutes apart, so closer readings are left out
+                final List<BgReadingStats> samples = FiveMinuteSamples.thin(readings);
+                if (samples.isEmpty()) {
+                    GVI = 0;
+                    PGS = 0;
+                    return;
+                }
+                double glucoseFirst = samples.get(0).calculated_value;
                 double glucoseLast = glucoseFirst;
                 double GVITotal = 0;
                 double glucoseTotal =  glucoseLast;
                 int usedRecords = 1;
-                while(cursor.moveToNext()) {
-                    double delta = cursor.getDouble(0) - glucoseLast;
+                for (int i = 1; i < samples.size(); i++) {
+                    double delta = samples.get(i).calculated_value - glucoseLast;
                     GVITotal += Math.sqrt(25 + Math.pow(delta, 2));
                     usedRecords += 1;
-                    glucoseLast = cursor.getDouble(0);
+                    glucoseLast = samples.get(i).calculated_value;
                     glucoseTotal +=  glucoseLast;
                 }
                 double GVIDelta = Math.abs(glucoseLast - glucoseFirst);//Math.floor(glucose_data[0].bgValue,glucose_data[glucose_data.length-1].bgValue);
@@ -165,7 +192,6 @@ public class StatsResult {
                 double tirMultiplier = NormalReadingspct / 100.0;
                 PGS = (GVI * glucoseMean * (1-tirMultiplier) * 100) / 100;
                 UserError.Log.d(TAG, "NormalReadingspct=" + NormalReadingspct + " glucoseMean=" + glucoseMean + " tirMultiplier=" + tirMultiplier + " PGS=" + PGS);
-                cursor.close();
             } else {
                 GVI = 0;
                 PGS = 0;
@@ -260,14 +286,14 @@ public class StatsResult {
     }
 
     public int getCapturePercentage() {
-        return (int) Math.round(getTotalReadings() * 100d / possibleCaptures);
+        return (int) Math.round(capturedReadings * 100d / possibleCaptures);
     }
 
     public String getCapturePercentage(boolean extended) {
-        String result = "Cap:" + ((possibleCaptures > 0) ? Math.round(getTotalReadings() * 100d / possibleCaptures) + "%" : "-%");
+        String result = "Cap:" + ((possibleCaptures > 0) ? Math.round(capturedReadings * 100d / possibleCaptures) + "%" : "-%");
 
         if (extended) {
-            result += " (" + getTotalReadings() + "/" + getPossibleCaptures() + ")";
+            result += " (" + capturedReadings + "/" + getPossibleCaptures() + ")";
         }
 
         return result;
