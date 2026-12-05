@@ -134,7 +134,7 @@ public class WidgetDisplayHelper {
                 }
 
                 // Delta
-                List<BgReading> bgReadingList = BgReading.latest(2, Home.get_follower());
+                List<BgReading> bgReadingList = BgReading.latestForSlope(Home.get_follower());
                 if (estimated_delta == -9999) {
                     if (bgReadingList != null && bgReadingList.size() == 2) {
                         views.setTextViewText(R.id.widgetDelta,

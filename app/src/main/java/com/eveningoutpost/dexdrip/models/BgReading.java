@@ -56,6 +56,7 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedList;
@@ -315,7 +316,7 @@ public class BgReading extends Model implements ShareUploadableBg {
     }
 
     public static double currentSlope(boolean is_follower) {
-        List<BgReading> last_2 = BgReading.latest(2, is_follower);
+        List<BgReading> last_2 = BgReading.latestForSlope(is_follower);
         if ((last_2 != null) && (last_2.size() == 2)) {
             double slope = calculateSlope(last_2.get(0), last_2.get(1));
             return slope;
@@ -730,7 +731,7 @@ public class BgReading extends Model implements ShareUploadableBg {
 
     // Get a slope arrow based on pure guessed defaults so we can show it prior to calibration
     public static String getSlopeArrowSymbolBeforeCalibration() {
-        final List<BgReading> last = BgReading.latestUnCalculated(2);
+        final List<BgReading> last = slopePair(BgReading.latestUnCalculated(SLOPE_LOOKBACK_READINGS));
         if ((last!=null) && (last.size()==2)) {
             final double guess_slope = 1; // This is the "Default" slope for Dex and LimiTTer
             final double time_delta = (last.get(0).timestamp-last.get(1).timestamp);
@@ -859,6 +860,46 @@ public class BgReading extends Model implements ShareUploadableBg {
             }
         }
         return output;
+    }
+
+    // Smallest gap between two readings that stand for neighbours of a 5-minute series: alert windows
+    // and deltas are in steps of 5 minutes, so with denser data they skip to the reading one step back.
+    // Equals the dedup period of 5-minute data (DexCollectionType.getCurrentDeduplicationPeriod() at
+    // 300 s, WebServiceSgv), so 5-minute readings keep their neighbours and only readings closer than
+    // that, which that dedup keeps out of 5-minute data, count once. Fixed, not the live sample period,
+    // because the unit stays 5 minutes whatever the period is.
+    static final long FIVE_MINUTE_STEP_MIN_GAP_MS = BgGraphBuilder.DEXCOM_PERIOD - BgGraphBuilder.DEXCOM_PERIOD / 6;
+
+    // How many of the newest readings are searched for the second reading of a slope: 6 cover one step
+    // of 1-minute data.
+    private static final int SLOPE_LOOKBACK_READINGS = 10;
+
+    public static List<BgReading> latestForSlope() {
+        return latestForSlope(Home.get_follower());
+    }
+
+    /**
+     * The newest reading, followed by the reading its delta and slope are measured against: the
+     * newest one at least one 5-minute step older. Where the data is 5 minutes apart this is the same
+     * pair as latest(2); with 1-minute data it is the reading 5 minutes back, so one mg/dL of
+     * movement is not scaled up fivefold. Same shape as latest(2): null when latest() is null, and a
+     * single reading when none is old enough, as when there is no second reading at all.
+     */
+    public static List<BgReading> latestForSlope(final boolean is_follower) {
+        return slopePair(latest(SLOPE_LOOKBACK_READINGS, is_follower));
+    }
+
+    // newestFirst is ordered as latest() returns it.
+    static List<BgReading> slopePair(final List<BgReading> newestFirst) {
+        if (newestFirst == null || newestFirst.size() < 2) return newestFirst;
+        final BgReading newest = newestFirst.get(0);
+        for (int i = 1; i < newestFirst.size(); i++) {
+            final BgReading candidate = newestFirst.get(i);
+            if (newest.timestamp - candidate.timestamp >= FIVE_MINUTE_STEP_MIN_GAP_MS) {
+                return Arrays.asList(newest, candidate);
+            }
+        }
+        return Collections.singletonList(newest);
     }
 
     public static boolean isDataStale() {
@@ -1012,9 +1053,13 @@ public class BgReading extends Model implements ShareUploadableBg {
     }
 
     // A candidate reading is rejected if its timestamp falls within this margin of an existing reading.
-    static long readingProximityMarginMs = DexCollectionType.getCurrentSamplePeriod() * 4 / 5;
+    // Read at use, as the sample period can change while the app runs.
+    static long readingProximityMarginMs() {
+        return DexCollectionType.getCurrentSamplePeriod() * 4 / 5;
+    }
+
     public static BgReading readingNearTimeStamp(long startTime) {
-        return readingNearTimeStamp(startTime, readingProximityMarginMs);
+        return readingNearTimeStamp(startTime, readingProximityMarginMs());
     }
 
     public static BgReading readingNearTimeStamp(long startTime, final long margin) {
@@ -1311,6 +1356,8 @@ public class BgReading extends Model implements ShareUploadableBg {
             return null;
         }
         // TODO slope!!
+        // find_slope() below runs before this reading is saved, so it pairs the reading with the
+        // second newest stored one, not the newest. Kept as it is, so 5-minute data gives what it gave.
         final BgReading existing = getForPreciseTimestamp(timestamp, DexCollectionType.getCurrentDeduplicationPeriod());
         if (existing == null) {
             Calibration calibration = Calibration.lastValid();
@@ -1732,7 +1779,7 @@ public class BgReading extends Model implements ShareUploadableBg {
     }
 
     public void find_slope() {
-        List<BgReading> last_2 = BgReading.latest(2);
+        List<BgReading> last_2 = BgReading.latestForSlope();
 
         // FYI: By default, assertions are disabled at runtime. Add "-ea" to commandline to enable.
         // https://docs.oracle.com/javase/7/docs/technotes/guides/language/assert.html
@@ -1918,9 +1965,10 @@ public class BgReading extends Model implements ShareUploadableBg {
         return bgReading;
     }
 
-    // list(0) is the most recent reading.
+    // list(0) is the most recent reading. The readings are at least one 5-minute step apart whatever
+    // the sample period, so 1-minute data gives the window that 5-minute data gives.
     public static List<BgReading> getXRecentPoints(int NumReadings) {
-        List<BgReading> latest = BgReading.latest(NumReadings);
+        List<BgReading> latest = BgReading.latestDeduplicateToPeriod(NumReadings, Home.get_follower(), FIVE_MINUTE_STEP_MIN_GAP_MS);
         if (latest == null || latest.size() != NumReadings) {
             // for less than NumReadings readings, we can't tell what the situation
             //
@@ -2066,7 +2114,7 @@ public class BgReading extends Model implements ShareUploadableBg {
     }
 
     // true say, alert is on.
-    private static boolean checkForDropRiseAllert(float MaxSpeed, boolean drop) {
+    static boolean checkForDropRiseAllert(float MaxSpeed, boolean drop) {
         Log.d(TAG_ALERT, "checkForDropRiseAllert called drop=" + drop);
         List<BgReading> latest = getXRecentPoints(4);
         if(latest == null) {
@@ -2160,7 +2208,6 @@ public class BgReading extends Model implements ShareUploadableBg {
             return false;
         }
 
-        // TODO: Should we add documentation to address possible misbehavior in case of 1-minute readings?
         if(above == false) {
             // This is a low alert, we should be going up
             if((latest.get(0).calculated_value - latest.get(1).calculated_value > 4) ||

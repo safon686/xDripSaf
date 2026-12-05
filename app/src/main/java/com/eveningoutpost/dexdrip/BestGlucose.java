@@ -154,7 +154,8 @@ public class BestGlucose {
 
         dg.doMgDl = doMgdl;
 
-        List<BgReading> last_2 = BgReading.latest(2);
+        // the latest reading and the one its delta is measured against, a 5-minute step older
+        List<BgReading> last_2 = BgReading.latestForSlope();
 
         final BgReading lastBgReading = BgReading.last(is_follower);
         if (lastBgReading == null) return null;

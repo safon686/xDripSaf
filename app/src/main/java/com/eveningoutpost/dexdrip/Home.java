@@ -3159,7 +3159,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         }
 
         // do we actually need to do this query here if we again do it in unitizedDeltaString
-        List<BgReading> bgReadingList = BgReading.latest(2, is_follower);
+        List<BgReading> bgReadingList = BgReading.latestForSlope(is_follower);
         if (bgReadingList != null && bgReadingList.size() == 2) {
             // same logic as in xDripWidget (refactor that to BGReadings to avoid redundancy / later inconsistencies)?
 
