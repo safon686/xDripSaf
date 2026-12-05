@@ -901,6 +901,31 @@ public class Calibration extends Model {
     }
 
 
+    // The readings a calibration recalculates are counted in readings 5 minutes apart, and a source
+    // with a reading a minute must cover the same time, so they are chosen by time: those within the
+    // time that adjustCount readings 5 minutes apart span, counted back from the newest one. The span
+    // is half a period short of adjustCount periods, so that readings a few seconds off the 5-minute
+    // grid still give exactly adjustCount of them.
+    private static final long ADJUST_PERIOD_MS = 5 * Constants.MINUTE_IN_MS;
+
+    public static long adjustSpanMs(final int adjustCount) {
+        return adjustCount * ADJUST_PERIOD_MS - ADJUST_PERIOD_MS / 2;
+    }
+
+    // readings, newest first, that lie within spanMs of the first one
+    static List<BgReading> withinSpanOfNewest(final List<BgReading> newestFirst, final long spanMs) {
+        final List<BgReading> within = new ArrayList<>();
+        if (!newestFirst.isEmpty()) {
+            final long oldest = newestFirst.get(0).timestamp - spanMs;
+            for (final BgReading bgReading : newestFirst) {
+                if (bgReading.timestamp > oldest) {
+                    within.add(bgReading);
+                }
+            }
+        }
+        return within;
+    }
+
     public static void adjustRecentBgReadings(int adjustCount) {
         //TODO: add some handling around calibration overrides as they come out looking a bit funky
         final List<Calibration> calibrations = Calibration.latest(3);
@@ -909,11 +934,14 @@ public class Calibration extends Model {
             return;
         }
 
-        final List<BgReading> bgReadings = BgReading.latestUnCalculated(adjustCount);
-        if (bgReadings == null) {
+        final long spanMs = adjustSpanMs(adjustCount);
+        // at most one reading a minute is expected, which is the fastest source
+        final List<BgReading> latest = BgReading.latestUnCalculated((int) (spanMs / Constants.MINUTE_IN_MS) + 1);
+        if (latest == null) {
             Log.wtf(TAG, "bgReadings is null in adjustRecentBgReadings");
             return;
         }
+        final List<BgReading> bgReadings = withinSpanOfNewest(latest, spanMs);
 
         // ongoing calibration
         if (calibrations.size() >= 3) {

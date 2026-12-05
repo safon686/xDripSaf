@@ -49,6 +49,8 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
@@ -307,7 +309,7 @@ public class BgReading extends Model implements ShareUploadableBg {
     }
 
     public static double currentSlope(boolean is_follower) {
-        List<BgReading> last_2 = BgReading.latest(2, is_follower);
+        List<BgReading> last_2 = BgReading.latestForSlope(is_follower);
         if ((last_2 != null) && (last_2.size() == 2)) {
             double slope = calculateSlope(last_2.get(0), last_2.get(1));
             return slope;
@@ -409,23 +411,23 @@ public class BgReading extends Model implements ShareUploadableBg {
         return null;
     }
 
-    // used in wear
-    public static BgReading getForTimestampExists(double timestamp) {
-        Sensor sensor = Sensor.currentSensor();
-        if (sensor != null) {
-            BgReading bgReading = new Select()
-                    .from(BgReading.class)
-                    .where("Sensor = ? ", sensor.getId())
-                    .where("timestamp <= ?", (timestamp + (60 * 1000))) // 1 minute padding (should never be that far off, but why not)
-                    .orderBy("timestamp desc")
-                    .executeSingle();
-            if (bgReading != null && Math.abs(bgReading.timestamp - timestamp) < (3 * 60 * 1000)) { //cool, so was it actually within 4 minutes of that bg reading?
-                Log.i(TAG, "getForTimestamp: Found a BG timestamp match");
-                return bgReading;
+    // How far apart the time of a synced reading and of a stored one may be for them to be the same
+    // sample. A reading that is sent again has the same time to the millisecond, so this only has to
+    // cover one sample stored under two uuids, once on the phone and once on the watch. It must stay
+    // clear of the spacing of readings from a one-minute source (60 s, give or take some seconds), or
+    // a new reading is taken for the one before it and overwrites it.
+    public static final long SAME_SAMPLE_TOLERANCE_MS = 20 * Constants.SECOND_IN_MS;
+
+    // The stored reading that a reading synced from the phone stands for, or null if it is a new one.
+    // The uuid decides when there is one; the time only catches the same sample under another uuid.
+    public static BgReading getForSyncedReading(final String uuid, final long timestamp) {
+        if (uuid != null) {
+            final BgReading sameUuid = findByUuid(uuid);
+            if (sameUuid != null) {
+                return sameUuid;
             }
         }
-        Log.d(TAG, "getForTimestamp: No luck finding a BG timestamp match");
-        return null;
+        return getForPreciseTimestamp(timestamp, SAME_SAMPLE_TOLERANCE_MS);
     }
 
     public static BgReading getForPreciseTimestamp(long timestamp, long precision) {
@@ -765,7 +767,7 @@ public class BgReading extends Model implements ShareUploadableBg {
 
     // Get a slope arrow based on pure guessed defaults so we can show it prior to calibration
     public static String getSlopeArrowSymbolBeforeCalibration() {
-        final List<BgReading> last = BgReading.latestUnCalculated(2);
+        final List<BgReading> last = slopePair(BgReading.latestUnCalculated(SLOPE_LOOKBACK_READINGS));
         if ((last!=null) && (last.size()==2)) {
             final double guess_slope = 1; // This is the "Default" slope for Dex and LimiTTer
             final double time_delta = (last.get(0).timestamp-last.get(1).timestamp);
@@ -879,6 +881,45 @@ public class BgReading extends Model implements ShareUploadableBg {
                     .limit(number)
                     .execute();
         }
+    }
+
+    // Smallest gap between two readings that stand for neighbours of a 5-minute series: deltas are in
+    // steps of 5 minutes, so with denser data they skip to the reading one step back. It equals the
+    // dedup period of 5-minute data (DexCollectionType.getCurrentDeduplicationPeriod() at 300 s), so
+    // 5-minute readings keep their neighbours and only readings closer than that count once. Fixed, not
+    // the live sample period, because the unit stays 5 minutes whatever the period is.
+    static final long FIVE_MINUTE_STEP_MIN_GAP_MS = BgGraphBuilder.DEXCOM_PERIOD - BgGraphBuilder.DEXCOM_PERIOD / 6;
+
+    // How many of the newest readings are searched for the second reading of a slope: 6 cover one step
+    // of 1-minute data.
+    private static final int SLOPE_LOOKBACK_READINGS = 10;
+
+    public static List<BgReading> latestForSlope() {
+        return latestForSlope(Home.get_follower());
+    }
+
+    /**
+     * The newest reading, followed by the reading its delta and slope are measured against: the
+     * newest one at least one 5-minute step older. Where the data is 5 minutes apart this is the same
+     * pair as latest(2); with 1-minute data it is the reading 5 minutes back, so one mg/dL of
+     * movement is not scaled up fivefold. Same shape as latest(2): null when latest() is null, and a
+     * single reading when none is old enough, as when there is no second reading at all.
+     */
+    public static List<BgReading> latestForSlope(final boolean is_follower) {
+        return slopePair(latest(SLOPE_LOOKBACK_READINGS, is_follower));
+    }
+
+    // newestFirst is ordered as latest() returns it.
+    static List<BgReading> slopePair(final List<BgReading> newestFirst) {
+        if (newestFirst == null || newestFirst.size() < 2) return newestFirst;
+        final BgReading newest = newestFirst.get(0);
+        for (int i = 1; i < newestFirst.size(); i++) {
+            final BgReading candidate = newestFirst.get(i);
+            if (newest.timestamp - candidate.timestamp >= FIVE_MINUTE_STEP_MIN_GAP_MS) {
+                return Arrays.asList(newest, candidate);
+            }
+        }
+        return Collections.singletonList(newest);
     }
 
     public static boolean isDataStale() {
@@ -1620,7 +1661,7 @@ public class BgReading extends Model implements ShareUploadableBg {
     }
 
     public void find_slope() {
-        List<BgReading> last_2 = BgReading.latest(2);
+        List<BgReading> last_2 = BgReading.latestForSlope();
 
         // FYI: By default, assertions are disabled at runtime. Add "-ea" to commandline to enable.
         // https://docs.oracle.com/javase/7/docs/technotes/guides/language/assert.html

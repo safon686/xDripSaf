@@ -2355,8 +2355,7 @@ public class ListenerService extends WearableListenerService implements GoogleAp
                                 // TODO delta missing???
                             }
 */
-                            BgReading exists = BgReading.getForTimestampExists(bgData.timestamp);
-                            exists = exists != null ? exists : BgReading.findByUuid(bgData.uuid);
+                            final BgReading exists = BgReading.getForSyncedReading(bgData.uuid, bgData.timestamp);
                             String calibrationUuid = entry.getString("calibrationUuid");
                             if (exists != null) {
                                 Log.d(TAG, "syncBGData BG already exists for uuid=" + bgData.uuid + " timestamp=" + bgData.timestamp + " timeString=" + JoH.dateTimeText(bgData.timestamp));

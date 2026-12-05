@@ -28,6 +28,7 @@ public class StatsResult {
     private final long from;
     private final long to;
     private long possibleCaptures;
+    private int capturedReadings;
     public static final String CUTOFF = "39";//from DBSearchUtil
 
 
@@ -88,9 +89,19 @@ public class StatsResult {
             avg = 0;
         }
 
-        possibleCaptures = (to - from) / (5*60*1000);
+        possibleCaptures = (to - from) / FiveMinuteSamples.SLOT_MS;
         //while already in the next 5 minutes, a package could already have arrived.
-        if ((to - from) % (5*60*1000) != 0) possibleCaptures += 1;
+        if ((to - from) % FiveMinuteSamples.SLOT_MS != 0) possibleCaptures += 1;
+
+        // Count the counted readings that remain after thinning to 5 minutes apart, not all of them: readings
+        // that arrive more often than every 5 minutes must not take the capture past 100%.
+        cursor= db.rawQuery("select timestamp from bgreadings  where timestamp >= " + from + " AND timestamp <= " + to + " AND ((calculated_value >= " + low + " AND calculated_value <= " + high + ") OR (calculated_value > " + CUTOFF + " AND calculated_value < " + low + ") OR calculated_value > " + high + ") AND snyced == 0 order by timestamp", null);
+        final long[] timestamps = new long[cursor.getCount()];
+        for (int i = 0; cursor.moveToNext(); i++) {
+            timestamps[i] = cursor.getLong(0);
+        }
+        cursor.close();
+        capturedReadings = FiveMinuteSamples.countThinned(timestamps);
 
     }
 
@@ -217,14 +228,14 @@ public class StatsResult {
     }
 
     public int getCapturePercentage() {
-        return (int) Math.round(getTotalReadings() * 100d / possibleCaptures);
+        return (int) Math.round(capturedReadings * 100d / possibleCaptures);
     }
 
     public String getCapturePercentage(boolean extended) {
-        String result = "Cap:" + ((possibleCaptures > 0) ? Math.round(getTotalReadings() * 100d / possibleCaptures) + "%" : "-%");
+        String result = "Cap:" + ((possibleCaptures > 0) ? Math.round(capturedReadings * 100d / possibleCaptures) + "%" : "-%");
 
         if (extended) {
-            result += " (" + getTotalReadings() + "/" + getPossibleCaptures() + ")";
+            result += " (" + capturedReadings + "/" + getPossibleCaptures() + ")";
         }
 
         return result;

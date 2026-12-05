@@ -286,10 +286,19 @@ public class BgSendQueue extends Model {
         resendData(context, battery);
     }
 
+    // How far back a resend reaches. It was counted as the newest 60 readings, which is 5 hours of
+    // 5-minute readings but 1 hour of 1-minute ones. The watch faces drop readings older than 5 hours.
+    static final long RESEND_SPAN_MS = 5 * Constants.HOUR_IN_MS;
+    // Bound on the number of readings: all of the 5 hours at 5-minute data (60), the newest 4 hours at
+    // 1-minute data. It is the bound of the phone's resend to the watch faces, which has to keep one
+    // Data Layer item under its limit (240 readings are 68 KB, the limit is about 100 KB), so that a
+    // face shows the same readings whichever of the two refreshed it.
+    static final int RESEND_MAX_READINGS = 240;
+
     //KS start from WatchUpdaterService - updates watchface data
     public static void resendData(Context context, int battery) {//KS
         Log.d("BgSendQueue", "resendData enter battery=" + battery);
-        long startTime = new Date().getTime() - (60000 * 60 * 24);
+        long startTime = new Date().getTime() - RESEND_SPAN_MS;
         Intent messageIntent = new Intent();
         messageIntent.setAction(Intent.ACTION_SEND);
         messageIntent.putExtra("message", "ACTION_G5BG");
@@ -299,15 +308,17 @@ public class BgSendQueue extends Model {
             Log.d("BgSendQueue", "resendData last_bg.timestamp:" +  JoH.dateTimeText(last_bg.timestamp));
         }
 
-        List<BgReading> graph_bgs = BgReading.latestForGraph(60, startTime);
+        List<BgReading> graph_bgs = BgReading.latestForGraph(RESEND_MAX_READINGS, startTime);
         BgGraphBuilder bgGraphBuilder = new BgGraphBuilder(context.getApplicationContext());
         if (!graph_bgs.isEmpty()) {
             Log.d("BgSendQueue", "resendData graph_bgs size=" + graph_bgs.size());
             final ArrayList<DataMap> dataMaps = new ArrayList<>(graph_bgs.size());
             SharedPreferences sharedPrefs = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
-            DataMap entries = dataMap(last_bg, sharedPrefs, bgGraphBuilder, context, battery);
+            // the same for every reading, and it costs queries
+            final String delta = bgGraphBuilder.unitizedDeltaString(true, true);
+            DataMap entries = dataMap(last_bg, sharedPrefs, bgGraphBuilder, context, battery, delta);
             for (BgReading bg : graph_bgs) {
-                dataMaps.add(dataMap(bg, sharedPrefs, bgGraphBuilder, context, battery));
+                dataMaps.add(dataMap(bg, sharedPrefs, bgGraphBuilder, context, battery, delta));
             }
             entries.putDataMapArrayList("entries", dataMaps);
             if (sharedPrefs.getBoolean("extra_status_line", false)) {
@@ -357,7 +368,7 @@ public class BgSendQueue extends Model {
         return dataMap;
     }
 
-    private static DataMap dataMap(BgReading bg, SharedPreferences sPrefs, BgGraphBuilder bgGraphBuilder, Context context, int battery) {//KS
+    private static DataMap dataMap(BgReading bg, SharedPreferences sPrefs, BgGraphBuilder bgGraphBuilder, Context context, int battery, String delta) {//KS
         Double highMark = Double.parseDouble(sPrefs.getString("highValue", "140"));
         Double lowMark = Double.parseDouble(sPrefs.getString("lowValue", "60"));
         DataMap dataMap = new DataMap();
@@ -367,7 +378,7 @@ public class BgSendQueue extends Model {
         dataMap.putString("sgvString", bgGraphBuilder.unitized_string(bg.calculated_value));
         dataMap.putString("slopeArrow", bg.slopeArrow());
         dataMap.putDouble("timestamp", bg.timestamp); //TODO: change that to long (was like that in NW)
-        dataMap.putString("delta", bgGraphBuilder.unitizedDeltaString(true, true));
+        dataMap.putString("delta", delta);
         dataMap.putString("battery", "" + battery);
         dataMap.putLong("sgvLevel", sgvLevel(bg.calculated_value, sPrefs, bgGraphBuilder));
         dataMap.putInt("batteryLevel", (battery>=30)?1:0);

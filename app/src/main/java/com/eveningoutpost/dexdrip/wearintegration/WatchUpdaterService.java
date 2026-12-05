@@ -999,7 +999,12 @@ public class WatchUpdaterService extends WearableListenerService implements
                         sendWearCalibrationData(sendCalibrationCount);
                         final boolean adjustPast = mPrefs.getBoolean("rewrite_history", false);
                         Log.d(TAG, "onStartCommand adjustRecentBgReadings for rewrite_history=" + adjustPast);
-                        sendWearBgData(adjustPast ? 30 : 2);//wear may not have all BGs if force_wearG5=false, so send BGs from phone
+                        // wear may not have all BGs if force_wearG5=false, so send BGs from phone: those that a calibration
+                        // recalculates, which are counted in 5-minute readings and so chosen by time
+                        final BgReading newest = BgReading.last();
+                        if (newest != null) {
+                            sendWearBgData(WEAR_BG_MAX_RECORDS, newest.timestamp - Calibration.adjustSpanMs(adjustPast ? 30 : 2));
+                        }
                         sendData();//ensure BgReading.Last is displayed on watch
                     } else if (ACTION_SEND_G5_QUEUE.equals(action)) {
                         Log.d(TAG, "onStartCommand Action = " + ACTION_SEND_G5_QUEUE + " PAth= " + WEARABLE_G5_QUEUE_PATH);
@@ -1582,21 +1587,35 @@ public class WatchUpdaterService extends WearableListenerService implements
         }
     }
 
+    // How far back a resend reaches. It was counted as the newest 60 readings, which is 5 hours of
+    // 5-minute readings but 1 hour of 1-minute ones. The watch faces drop readings older than 5 hours.
+    static final long RESEND_SPAN_MS = 5 * Constants.HOUR_IN_MS;
+    // Bound on the number of readings: all of the 5 hours at 5-minute data (60), the newest 4 hours at
+    // 1-minute data. The readings go in one Data Layer item of about 285 bytes a reading. 300 of them
+    // are 85 KB, too near the limit of about 100 KB for that item; 240 are 68 KB.
+    static final int RESEND_MAX_READINGS = 240;
+
+    static long resendStartTime(final long since, final long now) {
+        return Math.max(since, now - RESEND_SPAN_MS);
+    }
+
     private void resendData(long since) {
         Log.d(TAG, "resendData ENTER");
         forceGoogleApiConnect();
-        final long startTime = since == 0 ? new Date().getTime() - (60000 * 60 * 24) : since;
+        final long startTime = resendStartTime(since, new Date().getTime());
         Log.d(TAG, "resendData googleApiClient connected ENTER, sending since: " + JoH.dateTimeText(startTime));
         final BgReading last_bg = BgReading.last();
         if (last_bg != null) {
-            List<BgReading> graph_bgs = BgReading.latestForGraph(60, startTime);
+            List<BgReading> graph_bgs = BgReading.latestForGraph(RESEND_MAX_READINGS, startTime);
             BgGraphBuilder bgGraphBuilder = new BgGraphBuilder(getApplicationContext());
             if (!graph_bgs.isEmpty()) {
                 final int battery = PowerStateReceiver.getBatteryLevel(getApplicationContext());
-                DataMap entries = dataMap(last_bg, mPrefs, bgGraphBuilder, battery);
+                // the same for every reading, and it costs queries
+                final BestGlucose.DisplayGlucose dg = BestGlucose.getDisplayGlucose();
+                DataMap entries = dataMap(last_bg, mPrefs, bgGraphBuilder, battery, dg);
                 final ArrayList<DataMap> dataMaps = new ArrayList<>(graph_bgs.size());
                 for (BgReading bg : graph_bgs) {
-                    dataMaps.add(dataMap(bg, mPrefs, bgGraphBuilder, battery));
+                    dataMaps.add(dataMap(bg, mPrefs, bgGraphBuilder, battery, dg));
                 }
                 entries.putLong("time", new Date().getTime()); // MOST IMPORTANT LINE FOR TIMESTAMP
                 entries.putDataMapArrayList("entries", dataMaps);
@@ -1702,14 +1721,16 @@ public class WatchUpdaterService extends WearableListenerService implements
 
     // sending to watch - beware we munge the calculated value and replace with display glucose
     private DataMap dataMap(BgReading bg, SharedPreferences sPrefs, BgGraphBuilder bgGraphBuilder, int battery) {
+        return dataMap(bg, sPrefs, bgGraphBuilder, battery, BestGlucose.getDisplayGlucose());
+    }
+
+    // dg is the current best display glucose; a caller in a loop passes it in so that it is worked out once
+    private DataMap dataMap(BgReading bg, SharedPreferences sPrefs, BgGraphBuilder bgGraphBuilder, int battery, final BestGlucose.DisplayGlucose dg) {
         Double highMark = Double.parseDouble(sPrefs.getString("highValue", "170"));
         Double lowMark = Double.parseDouble(sPrefs.getString("lowValue", "70"));
         DataMap dataMap = new DataMap();
 
         //int battery = BgSendQueue.getBatteryLevel(getApplicationContext());
-
-        // TODO this is inefficent when we are called in a loop instead should be passed in or already stored in bgreading
-        final BestGlucose.DisplayGlucose dg = BestGlucose.getDisplayGlucose(); // current best
 
 
         dataMap.putString("sgvString", dg != null && bg.dg_mgdl > 0 ? dg.unitized : bgGraphBuilder.unitized_string(bg.calculated_value));
@@ -2188,6 +2209,21 @@ public class WatchUpdaterService extends WearableListenerService implements
     }
 
 
+    // The readings go in one Data Layer item, each as a JSON record of about 770 bytes: 90 of them are
+    // about 70 KB, and the limit of an item is about 100 KB. Readings recalculated by a calibration, or
+    // queued while the watch was away, come in as many as a source of one reading a minute makes; beyond
+    // this the watch gets the newest ones.
+    static final int WEAR_BG_MAX_RECORDS = 90;
+
+    static List<BgReading> newestOf(final List<BgReading> readings, final int max) {
+        if (readings.size() <= max) {
+            return readings;
+        }
+        final List<BgReading> sorted = new ArrayList<>(readings);
+        sorted.sort((a, b) -> Long.compare(b.timestamp, a.timestamp));
+        return new ArrayList<>(sorted.subList(0, max));
+    }
+
     private static boolean sendWearBgData(Integer count, long startTime, List<BgReading> list) {
         try {
             if (googleApiClient != null && !googleApiClient.isConnected() && !googleApiClient.isConnecting()) {
@@ -2204,6 +2240,9 @@ public class WatchUpdaterService extends WearableListenerService implements
                     latest = BgReading.latestForGraphSensor(count, startTime, Long.MAX_VALUE);
                 else
                     latest = BgReading.latest(count);
+                if (latest != null) {
+                    latest = newestOf(latest, WEAR_BG_MAX_RECORDS);
+                }
                 if ((last != null) && (latest != null && !latest.isEmpty())) {
                     final int battery = PowerStateReceiver.getBatteryLevel(xdrip.getAppContext());
                     Log.d(TAG, "sendWearBgData latest count = " + latest.size() + " battery=" + battery);
@@ -2247,7 +2286,7 @@ public class WatchUpdaterService extends WearableListenerService implements
         return true;
     }
 
-    private static DataMap dataMap(BgReading bg) {//KS
+    static DataMap dataMap(BgReading bg) {//KS
         DataMap dataMap = new DataMap();
         //KS Fix for calibration_uuid not being set in Calibration.create which updates bgReading to new calibration ln 497
         //if (bg.calibration_flag == true) {
