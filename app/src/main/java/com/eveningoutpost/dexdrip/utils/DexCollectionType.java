@@ -385,18 +385,19 @@ public enum DexCollectionType {
         return getSamplePeriod() / (5.0 * Constants.MINUTE_IN_MS);
     }
 
-    private static final boolean libreOneMinute = Pref.getBooleanDefaultFalse("libre_one_minute");
-
-    private static final boolean EversenseOneMinute = Pref.getBooleanDefaultFalse("Eversense_one_minute")
-            && Pref.getBooleanDefaultFalse("engineering_mode");
+    /** Manual, behind engineering mode, and read at each use so that a change takes effect at once. */
+    private static boolean isEversenseOneMinute() {
+        return Pref.getBooleanDefaultFalse("Eversense_one_minute")
+                && Pref.getBooleanDefaultFalse("engineering_mode");
+    }
 
     public static long getCollectorSamplePeriod(final DexCollectionType type) {
         switch (type) {
             case LibreReceiver:
             case Li3:
-                return libreOneMinute ? 60_000 : 300_000;
+                return LibreSamplePeriod.periodMs(type);
             case NSEmulator:
-                return EversenseOneMinute ? 60_000 : 300_000;
+                return isEversenseOneMinute() ? 60_000 : 300_000;
             case NSFollow:
                 long samplePeriodInMinutes = Pref.getStringToInt("nsfollow_sample_period_in_minutes", 5);
                 return Constants.MINUTE_IN_MS * Math.max(1, samplePeriodInMinutes);

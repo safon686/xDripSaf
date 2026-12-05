@@ -18,6 +18,7 @@ import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.StatusItem;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
+import com.eveningoutpost.dexdrip.utils.LibreSamplePeriod;
 import com.eveningoutpost.dexdrip.xdrip;
 
 import org.junit.After;
@@ -56,10 +57,6 @@ public class Li3ReadingsTest extends RobolectricTestWithConfig {
     public void setUp() {
         super.setUp();
         xdrip.setContextAlways(RuntimeEnvironment.application);
-        // DexCollectionType reads the one-minute setting once, when the class loads, and keeps it for every later test
-        // in the run: load it here with the setting off, before any test turns it on
-        Pref.removeItem("libre_one_minute");
-        DexCollectionType.getDexCollectionType();
         Li3Store.forgetSensor();
         BgReading.deleteALL();
         new Delete().from(UserError.class).execute(); // log rows outlive each test, and the log tests count them
@@ -127,6 +124,68 @@ public class Li3ReadingsTest extends RobolectricTestWithConfig {
         // :: Verify
         assertThat(storedAt(999)).isNull();
         assertThat(storedAt(1000).calculated_value).isEqualTo(125.0);
+    }
+
+    /** Set to always one minute, readings a minute apart are both stored. */
+    @Test
+    public void onRealtime_alwaysOneMinute_storesEveryMinute() {
+        // :: Setup
+        Pref.setString(LibreSamplePeriod.PREF_SAMPLE_INTERVAL, "60");
+
+        // :: Act
+        readings.onRealtime(reading(1001, 120), now);
+        readings.onRealtime(reading(1002, 125), now);
+
+        // :: Verify
+        assertThat(storedAt(1001).calculated_value).isEqualTo(120.0);
+        assertThat(storedAt(1002).calculated_value).isEqualTo(125.0);
+    }
+
+    /** Automatic leaves Li3 on five minutes, so only the reading on a five-minute life count is stored. */
+    @Test
+    public void onRealtime_automatic_storesOnlyFiveMinuteLifeCount() {
+        // :: Setup
+        Pref.setString(LibreSamplePeriod.PREF_SAMPLE_INTERVAL, "auto");
+
+        // :: Act
+        readings.onRealtime(reading(999, 120), now);
+        readings.onRealtime(reading(1000, 125), now);
+
+        // :: Verify
+        assertThat(storedAt(999)).isNull();
+        assertThat(storedAt(1000).calculated_value).isEqualTo(125.0);
+    }
+
+    /** The setting wins over the old checkbox: always five minutes holds with the box still ticked. */
+    @Test
+    public void onRealtime_alwaysFiveMinutes_oldBoxTicked_storesOnlyFiveMinuteLifeCount() {
+        // :: Setup
+        Pref.setBoolean("libre_one_minute", true);
+        Pref.setString(LibreSamplePeriod.PREF_SAMPLE_INTERVAL, "300");
+
+        // :: Act
+        readings.onRealtime(reading(999, 120), now);
+        readings.onRealtime(reading(1000, 125), now);
+
+        // :: Verify
+        assertThat(storedAt(999)).isNull();
+        assertThat(storedAt(1000).calculated_value).isEqualTo(125.0);
+    }
+
+    /** The setting is read at each reading, so a change takes effect at once, with no restart. */
+    @Test
+    public void onRealtime_settingChanged_takesEffectAtOnce() {
+        // :: Setup
+        Pref.setString(LibreSamplePeriod.PREF_SAMPLE_INTERVAL, "300");
+        readings.onRealtime(reading(999, 120), now);
+        Pref.setString(LibreSamplePeriod.PREF_SAMPLE_INTERVAL, "60");
+
+        // :: Act
+        readings.onRealtime(reading(1001, 125), now);
+
+        // :: Verify
+        assertThat(storedAt(999)).isNull();
+        assertThat(storedAt(1001).calculated_value).isEqualTo(125.0);
     }
 
     /** A reading with no value or a zero value is not stored, and its life count is remembered as rejected. */

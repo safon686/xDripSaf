@@ -10,6 +10,8 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.StatusItem;
+import com.eveningoutpost.dexdrip.utils.DexCollectionType;
+import com.eveningoutpost.dexdrip.utils.LibreSamplePeriod;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -26,9 +28,10 @@ import xrwd.li3.util.Hex;
 
 /**
  * Turns the Li3's realtime and historic values into xDrip readings. A reading's time is the sensor start plus
- * its life count in minutes. Realtime values are the sensor's own mg/dL, stored every minute with
- * {@code libre_one_minute} on and every five minutes otherwise, and smoothed only when the user asks. History fills
- * gaps, the minutes ahead of the last realtime reading included, and never replaces a reading already stored.
+ * its life count in minutes. Realtime values are the sensor's own mg/dL, stored every minute when the Libre sample
+ * interval is set to always one minute and every five minutes otherwise, and smoothed only when the user asks.
+ * History fills gaps, the minutes ahead of the last realtime reading included, and never replaces a reading already
+ * stored.
  *
  * @author Asbjørn Aarrestad - 2026.10
  */
@@ -117,7 +120,7 @@ public final class Li3Readings {
         }
         double value = Pref.getBooleanDefaultFalse(Li3Store.PREF_SMOOTHING) ? smoothed(timestamp, mgdl) : mgdl;
         remember(timestamp, mgdl);
-        if (!Pref.getBooleanDefaultFalse("libre_one_minute") && lifeCount % 5 != 0) {
+        if (LibreSamplePeriod.periodMs(DexCollectionType.Li3) > MINUTE_IN_MS && lifeCount % 5 != 0) {
             UserError.Log.d(TAG, "Life count " + lifeCount + " not stored: not on the 5-minute interval");
             return false;
         }

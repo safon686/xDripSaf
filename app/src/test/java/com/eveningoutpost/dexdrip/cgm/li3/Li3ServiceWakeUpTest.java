@@ -61,8 +61,6 @@ public class Li3ServiceWakeUpTest extends RobolectricTestWithConfig {
         UserError.ExtraLogTags.readPreference("Li3:d");
         Pref.setBoolean("automatically_turn_bluetooth_on", false);
         shadowOf(BluetoothAdapter.getDefaultAdapter()).setEnabled(false);
-        // DexCollectionType reads the one-minute setting once, when the class loads, and keeps it for every later test
-        Pref.removeItem("libre_one_minute");
         DexCollectionType.setDexCollectionType(DexCollectionType.Li3);
     }
 

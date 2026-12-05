@@ -1,6 +1,7 @@
 package com.eveningoutpost.dexdrip.utilitymodels;
 
 import android.content.SharedPreferences;
+import androidx.annotation.VisibleForTesting;
 import androidx.preference.PreferenceManager;
 
 import com.eveningoutpost.dexdrip.models.JoH;
@@ -45,6 +46,12 @@ public class Pref {
     public static SharedPreferences getInstance() {
         initializePrefs();
         return prefs;
+    }
+
+    /** Forgets the cached preference store, so the next access binds to the current application again. */
+    @VisibleForTesting
+    public static void resetPrefsCacheForTests() {
+        prefs = null;
     }
 
 

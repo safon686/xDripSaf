@@ -12,6 +12,7 @@ import com.activeandroid.query.Delete;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utils.LibreSamplePeriod;
 import com.eveningoutpost.dexdrip.xdrip;
 
 import org.junit.After;
@@ -66,6 +67,29 @@ public class Li3DiagnosticsTest extends RobolectricTestWithConfig {
         assertThat(text).contains("Device: none");
         assertThat(text).contains("xDrip ");
         assertThat(text).contains("Location permission: no");
+    }
+
+    /** The report gives the sample interval setting and the period Li3 works to, which automatic leaves at 300 s. */
+    @Test
+    public void text_defaultSampleInterval_saysAutomaticAndFiveMinutes() {
+        // :: Act
+        String text = Li3Diagnostics.text(context);
+
+        // :: Verify
+        assertThat(text).contains("sample interval setting auto, Li3 uses 300 s");
+    }
+
+    /** Set to always one minute, the report says Li3 works to 60 s. */
+    @Test
+    public void text_alwaysOneMinute_saysSixtySeconds() {
+        // :: Setup
+        Pref.setString(LibreSamplePeriod.PREF_SAMPLE_INTERVAL, "60");
+
+        // :: Act
+        String text = Li3Diagnostics.text(context);
+
+        // :: Verify
+        assertThat(text).contains("sample interval setting 60, Li3 uses 60 s");
     }
 
     /** With a stored sensor the report names it and says whether it is paired. */

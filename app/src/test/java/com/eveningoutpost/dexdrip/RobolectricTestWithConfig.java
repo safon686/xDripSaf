@@ -6,6 +6,7 @@ import android.util.Log;
 import com.activeandroid.ActiveAndroid;
 import com.activeandroid.Cache;
 import com.activeandroid.TableInfo;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
 import okhttp3.OkHttp;
 
@@ -43,6 +44,11 @@ public abstract class RobolectricTestWithConfig {
         OkHttp.INSTANCE.initialize(RuntimeEnvironment.getApplication());
 
         xdrip.checkAppContext(RuntimeEnvironment.application);
+        // xdrip keeps the context of the first test of the run, and Pref the preferences of that context, so every
+        // preference a test set would reach the tests that run after it. Bind both to this test's application. This
+        // has to stay in setUp: a method of its own could run after the setUp of a subclass and wipe what that sets.
+        xdrip.setContextAlways(RuntimeEnvironment.application);
+        Pref.resetPrefsCacheForTests();
     }
 
     /**

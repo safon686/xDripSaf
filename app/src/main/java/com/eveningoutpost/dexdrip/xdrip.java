@@ -29,6 +29,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.PlusAsyncExecutor;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.VersionTracker;
 import com.eveningoutpost.dexdrip.calibrations.PluggableCalibration;
+import com.eveningoutpost.dexdrip.utils.LibreSamplePeriod;
 import com.eveningoutpost.dexdrip.utils.SentryCrashReporting;
 import com.eveningoutpost.dexdrip.utils.jobs.DailyJob;
 import com.eveningoutpost.dexdrip.utils.jobs.XDripJobCreator;
@@ -95,6 +96,7 @@ public class xdrip extends Application {
 
         loadDefaultPreferences(this);
         ColorCache.setDefaultsLoaded();
+        LibreSamplePeriod.restoreDetected(); // what the Libre sample period detector decided before the restart
 
         checkForcedEnglish(xdrip.context);
 
@@ -219,6 +221,8 @@ public class xdrip extends Application {
      * Stored values are kept; only missing keys get their default.
      */
     public static void loadDefaultPreferences(final Context ctx) {
+        // first, while the Libre sample interval has no value: the defaults below would give it one
+        LibreSamplePeriod.migrateLegacyOneMinute(PreferenceManager.getDefaultSharedPreferences(ctx));
         PreferenceManager.setDefaultValues(ctx, R.xml.pref_general, true);
         PreferenceManager.setDefaultValues(ctx, R.xml.pref_data_sync, true);
         PreferenceManager.setDefaultValues(ctx, R.xml.pref_advanced_settings, true);

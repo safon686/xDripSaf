@@ -29,16 +29,18 @@ Done, not yet released (details in [CHANGELOG.md](CHANGELOG.md)):
 - The watch app asks for the notification permission on Android 13 and later.
 - The phone app installs the watch app on the watch over the watch's wireless debugging; tried on
   emulators and on a Wear OS watch.
+- One-minute readings: the "Libre sample interval" setting follows what the source delivers;
+  tested on simulated data so far.
 
 Next:
 
 - Try the watch installer on Android 8 and 9 phones and on Wear OS 2 watches.
+- Tune the one-minute detection with readings from real sources.
 
 Planned:
 
 - Watch faces in the Watch Face Format: the current ones are not offered on Wear OS 6, while the
   xDrip complication shows glucose on any watch face there.
-- One-minute readings for data sources that deliver them.
 - A friendlier design.
 - The first release, 0.1.0, signed with the fork's own key.
 

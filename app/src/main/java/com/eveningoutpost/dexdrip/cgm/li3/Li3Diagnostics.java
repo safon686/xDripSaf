@@ -21,9 +21,9 @@ import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
-import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.StatusItem;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
+import com.eveningoutpost.dexdrip.utils.LibreSamplePeriod;
 import com.eveningoutpost.dexdrip.utils.LocationHelper;
 
 import java.util.Collections;
@@ -60,8 +60,9 @@ public final class Li3Diagnostics {
         line(sb, "xDrip " + BuildConfig.VERSION_NAME);
         line(sb, "Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + "), " + Build.MANUFACTURER
                 + " " + Build.MODEL);
-        line(sb, "Collector: " + DexCollectionType.getDexCollectionType() + ", one-minute "
-                + onOff(Pref.getBooleanDefaultFalse("libre_one_minute")));
+        line(sb, "Collector: " + DexCollectionType.getDexCollectionType() + ", sample interval setting "
+                + LibreSamplePeriod.mode().value + ", Li3 uses "
+                + LibreSamplePeriod.periodMs(DexCollectionType.Li3) / 1000 + " s");
         line(sb, "Bluetooth: " + bluetooth());
         line(sb, "Location permission: " + yesNo(hasLocationPermission(context)));
         line(sb, "Location services: " + onOff(LocationHelper.isLocationEnabled(context)));

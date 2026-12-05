@@ -18,4 +18,11 @@
     <string name="watch_install_failed">Ошибка: %1$s</string>
     <string name="watch_install_pair_timeout">Часы не ответили вовремя. Возможно, сопряжение уже выполнено: нажмите «Установить». Если установка не пойдёт, проверьте код и нажмите «Сопряжение» ещё раз.</string>
     <string name="watch_install_pair_error">Сопряжение закончилось ошибкой (%1$s). Возможно, оно уже выполнено: нажмите «Установить». Если установка не пойдёт, проверьте код и нажмите «Сопряжение» ещё раз.</string>
+    <string name="libre_sample_interval_title">Интервал данных Libre</string>
+    <string name="libre_sample_interval_summary">Автоматически: приложение следует тому, что присылает источник; значение, которое повторяется пять минут подряд, считается данными раз в 5 минут. Изменение действует сразу, перезапуск не нужен. Libre 3 напрямую (Li3) остаётся на 5 минутах, пока не выбрано «Всегда 1 минута».</string>
+    <string name="libre_sample_interval_auto">Автоматически (как у источника)</string>
+    <string name="libre_sample_interval_one_minute">Всегда 1 минута</string>
+    <string name="libre_sample_interval_five_minutes">Всегда 5 минут</string>
+    <string name="libre_sample_interval_detected_one_minute">Автоматически: определена 1 минута</string>
+    <string name="libre_sample_interval_detected_five_minutes">Автоматически: определено 5 минут</string>
 </resources>

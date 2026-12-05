@@ -1639,18 +1639,19 @@
                         android:title="@string/li3_smoothing_title" />
                 </PreferenceScreen>
 
-                <CheckBoxPreference
-                    android:defaultValue="false"
-                    android:enabled="true"
-                    android:key="libre_one_minute"
-                    android:summary="@string/summary_libre_one_minute_interval"
-                    android:title="@string/title_libre_one_minute_interval" />
+                <ListPreference
+                    android:defaultValue="auto"
+                    android:entries="@array/LibreSampleIntervalEntries"
+                    android:entryValues="@array/LibreSampleIntervalValues"
+                    android:key="libre_sample_interval"
+                    android:summary="@string/libre_sample_interval_summary"
+                    android:title="@string/libre_sample_interval_title" />
 
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:enabled="true"
                     android:key="Eversense_one_minute"
-                    android:summary="Accept data at one-minute intervals from Inter-app broadcast.  Reboot your phone for changes to take effect."
+                    android:summary="Accept data at one-minute intervals from Inter-app broadcast."
                     android:title="1-min Inter-app broadcast" />
 
                 <CheckBoxPreference

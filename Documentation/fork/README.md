@@ -110,22 +110,39 @@ Settings → Smart Watch Features → Android Wear Integration → Install the w
 
 ## One-minute readings
 
-- **Upstream setting.** "Libre 1-minute" (`libre_one_minute`, Advanced settings) sets a one-minute
-  sample period for the "Libre2 (patched App)" data source, and takes effect after a restart. That
-  source also receives values from other apps, for example Juggluco's "Patched Libre broadcast".
-- **The sensor decides the real rate.** According to Juggluco's documentation, Sibionics GS3 gives
-  a new value every 5 minutes, while GS1 also has per-minute raw values.
+- **Setting.** "Libre sample interval" (`libre_sample_interval`: `auto`, the default, `60` or `300`,
+  Advanced settings) replaces upstream's "Libre 1-minute" checkbox for "Libre (patched App)" and
+  Li3, and takes effect at once, without a restart. A ticked old box becomes `60` at the first start
+  after the update (`LibreSamplePeriod`).
+- **Automatic.** For "Libre (patched App)" the app watches the live readings, those that reach the
+  phone within two minutes of their own time (`LibreSamplePeriodDetector`). It takes one minute when
+  the last three changes of value are at most 3 minutes apart, and five minutes when readings come
+  every five minutes or the last five changes of value are 4.5 to 5.5 minutes apart: a sensor that
+  measures every five minutes but sends every minute repeats each value five times. It keeps what it
+  had through flat stretches. Five changes are asked for, not three, because real data rounded to
+  0.1 mmol/L or to whole mg/dL changes about every five minutes on a slow trend. The first switch to
+  one minute takes about 10 minutes; a switch back takes about 27 minutes for repeated values and
+  about 50 for readings five minutes apart. A new sensor serial puts the period back to five minutes
+  at once. Switches are at least 10 minutes apart, are kept across restarts, and appear in the
+  source's status page and the event log. The thresholds are first estimates, checked on simulated
+  data, to tune with captures from real sources. Li3 has no detection: Automatic means 5 minutes there.
 
-Code written around the 5-minute period, to review once readings arrive every minute:
+Code written around the 5-minute period, and what it does now:
 
-| Area | What to check | Where |
+| Area | Behaviour | Where |
 |---|---|---|
-| Rise and fall alerts | uses the last 4 readings, so the window becomes ~3 minutes instead of ~15 | `BgReading.checkForDropRiseAllert`, `BgReading.trendingToAlertEnd` |
-| Displayed delta | the slope of the last two readings is scaled to 5 minutes | `BestGlucose.java` |
-| Noise | needs more than 5 points in 20 minutes; thresholds are tuned for 5-minute data | `BgGraphBuilder.java` |
-| Statistics | capture percentage and GVI/PGS assume a 5-minute step | `StatsResult.java`, `FirstPageFragment.java` |
-| Watch sync | a resend carries the last 60 readings: 5 hours of 5-minute data, 1 hour of 1-minute data | `WatchUpdaterService.resendData` |
-| Uploads | five times as many records | uploaders |
+| Duplicate check on insert | follows the live period, read at use | `DexCollectionType.getCollectorSamplePeriod`, `BgReading.readingProximityMarginMs()` |
+| Rise and fall alerts | use readings at least 250 s apart, so 1-minute data gives the window of 5-minute data | `BgReading.getXRecentPoints` |
+| Delta, slope and arrow | measured to the newest reading at least 250 s older, per 5 minutes; screen, widget, notification, broadcasts and uploads | `BgReading.latestForSlope`, `BestGlucose.java` |
+| History backfill | interpolated and stored at 5 minutes whatever the live period | `LibreAlarmReceiver.insertFromHistory` |
+| Statistics | capture, GVI/PGS and the missing count of the readings table use readings at least 250 s apart | `StatsResult.java`, `FiveMinuteSamples.java`, `BgReadingTable.java` |
+| Calibration rewrite | readings recalculated after a calibration are chosen by time (2.5 hours for "rewrite history") | `Calibration.adjustRecentBgReadings` |
+| Watch rows | a synced reading is the stored one if it has the same id or a time within 20 s (it was any time within 3 minutes) | `ListenerService.syncBgData`, watch `BgReading.getForSyncedReading` |
+| Watch faces resend | the last 5 hours, at most the newest 240 readings (about 68 KB in one Data Layer item) | `WatchUpdaterService.resendData`, watch `BgSendQueue` |
+| Readings sent to the watch database | at most the newest 90 in one item (about 70 KB) | `WatchUpdaterService.sendWearBgData` |
+| Watch delta and capture | as on the phone | watch `BgReading.latestForSlope`, `StatsResult` |
+| Noise | needs more than 5 points in 20 minutes, so it starts to run with 1-minute data; not changed | `BgGraphBuilder.java` |
+| Uploads | every reading is uploaded, five times as many records; not changed | uploaders |
 
 ## Ideas from other forks
 

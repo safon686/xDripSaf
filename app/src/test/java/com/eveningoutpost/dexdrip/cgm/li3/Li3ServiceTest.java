@@ -70,10 +70,6 @@ public class Li3ServiceTest extends RobolectricTestWithConfig {
     public void setUp() {
         super.setUp();
         xdrip.setContextAlways(RuntimeEnvironment.application);
-        // DexCollectionType reads the one-minute setting once, when the class loads, and keeps it for every later test
-        // in the run: load it here with the setting off, before any test turns it on
-        Pref.removeItem("libre_one_minute");
-        DexCollectionType.getDexCollectionType();
         Li3Store.forgetSensor();
         Pref.setBoolean("libre_one_minute", true);
         now = tsl();
@@ -1100,10 +1096,7 @@ public class Li3ServiceTest extends RobolectricTestWithConfig {
         return state;
     }
 
-    /**
-     * Selects the source with the one-minute setting off: DexCollectionType reads that setting once, when the class
-     * loads, and keeps it for every later test in the run.
-     */
+    /** Selects the source with the one-minute setting off. */
     private static void selectSource(DexCollectionType type) {
         Pref.removeItem("libre_one_minute");
         DexCollectionType.setDexCollectionType(type);

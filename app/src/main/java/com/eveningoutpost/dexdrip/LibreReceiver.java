@@ -13,6 +13,8 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.text.format.DateFormat;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.GlucoseData;
 import com.eveningoutpost.dexdrip.models.JoH;
@@ -25,6 +27,8 @@ import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.StatusItem;
 import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
+import com.eveningoutpost.dexdrip.utils.LibreSamplePeriod;
+import com.eveningoutpost.dexdrip.utils.LibreSamplePeriodDetector;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -46,11 +50,14 @@ public class LibreReceiver extends BroadcastReceiver {
     private static volatile String bluetoothAddress = "";
     private static volatile String connectionState = "";
     private static volatile long last_reading = 0;
+    /** Tells from the live readings whether the source sends every minute or every five minutes; used with the lock held. */
+    private static LibreSamplePeriodDetector samplePeriodDetector;
 
     @Override
     public void onReceive(final Context context, final Intent intent) {
         if (DexCollectionType.getDexCollectionType() != DexCollectionType.LibreReceiver)
             return;
+        final long receivedAtMs = JoH.tsl(); // when the broadcast arrived, not when its thread got the lock
         new Thread() {
             @Override
             public void run() {
@@ -137,6 +144,7 @@ public class LibreReceiver extends BroadcastReceiver {
                                 if (currentRawValue == null) return;
 
                                 Log.v(TAG, "got bg reading: from sensor:" + currentRawValue.serial + " rawValue:" + currentRawValue.glucose + " at:" + currentRawValue.timestamp);
+                                detectSamplePeriod(currentRawValue, receivedAtMs); // before the gate below, which reads the period
                                 // period of 4.5 minutes to collect 5 readings
                                 if (!BgReading.last_within_millis(DexCollectionType.getCurrentDeduplicationPeriod())) {
                                     long smoothing_minutes = Pref.getStringToInt("libre_filter_length", 25);
@@ -172,6 +180,42 @@ public class LibreReceiver extends BroadcastReceiver {
         if (Pref.getInt(PREF_KEY, 0) != 0) {
             Pref.setInt(PREF_KEY, 0); // clear any nfc related sensor age cached from another collector
         }
+    }
+
+    /**
+     * Gives a live reading to the detector of the sample period and, when its decision changes, makes the decision the
+     * period of the automatic setting, keeps it for the next start and logs it. Called with the lock held. A fault in
+     * the detector is logged and never stops the reading being stored.
+     *
+     * @param receivedAtMs when the broadcast reached the phone, which tells a live reading from a late one
+     */
+    @VisibleForTesting
+    static void detectSamplePeriod(final Libre2RawValue reading, final long receivedAtMs) {
+        try {
+            if (samplePeriodDetector == null) {
+                samplePeriodDetector = new LibreSamplePeriodDetector(
+                        LibreSamplePeriod.detectedPeriodMs(), LibreSamplePeriod.detectedAtMs());
+            }
+            final long was = samplePeriodDetector.periodMs();
+            if (samplePeriodDetector.onSample(reading.serial, reading.timestamp, reading.glucose, receivedAtMs)) {
+                LibreSamplePeriod.setDetected(samplePeriodDetector.periodMs(), samplePeriodDetector.decidedAtMs());
+                UserError.Log.uel(TAG, "Libre sample interval: now " + minutesText(samplePeriodDetector.periodMs())
+                        + " (was " + minutesText(was) + ")");
+            }
+        } catch (RuntimeException e) {
+            UserError.Log.e(TAG, "Libre sample interval detection failed: " + e);
+        }
+    }
+
+    /** Forgets the detector, so the next reading starts a new one from the decision that is kept. */
+    @VisibleForTesting
+    static void resetSamplePeriodDetectorForTests() {
+        samplePeriodDetector = null;
+    }
+
+    private static String minutesText(final long periodMs) {
+        final long minutes = TimeUnit.MILLISECONDS.toMinutes(periodMs);
+        return minutes + (minutes == 1 ? " minute" : " minutes");
     }
 
     private static Libre2RawValue processIntent(Intent intent) {
@@ -272,6 +316,20 @@ public class LibreReceiver extends BroadcastReceiver {
         return receiver;
     }
 
+    /** What the sample interval is set to and, for automatic, what the detector has decided. */
+    private static String sampleIntervalText() {
+        switch (LibreSamplePeriod.mode()) {
+            case ONE_MINUTE:
+                return xdrip.gs(R.string.libre_sample_interval_one_minute);
+            case FIVE_MINUTES:
+                return xdrip.gs(R.string.libre_sample_interval_five_minutes);
+            default:
+                return xdrip.gs(LibreSamplePeriod.detectedPeriodMs() == LibreSamplePeriodDetector.ONE_MINUTE_MS
+                        ? R.string.libre_sample_interval_detected_one_minute
+                        : R.string.libre_sample_interval_detected_five_minutes);
+        }
+    }
+
     public static List<StatusItem> megaStatus() {
         final List<StatusItem> l = new ArrayList<>();
         final Sensor sensor = Sensor.currentSensor();
@@ -287,6 +345,7 @@ public class LibreReceiver extends BroadcastReceiver {
                 Log.e(TAG, "Error readlast: " + e);
             }
         }
+        l.add(new StatusItem(xdrip.gs(R.string.libre_sample_interval_title), sampleIntervalText()));
         if (!emptyString(connectionState)){
             l.add(new StatusItem("Bluetooth Link", connectionState));
         }

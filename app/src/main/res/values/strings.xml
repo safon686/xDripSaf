@@ -689,6 +689,13 @@
     <string name="retrieve_blukon_history_title">Retrieve Libre history</string>
     <string name="summary_libre_one_minute_interval">Accept data at one-minute intervals from Libre. Reboot your phone for changes to take effect.</string>
     <string name="title_libre_one_minute_interval">Libre 1-minute</string>
+    <string name="libre_sample_interval_title">Libre sample interval</string>
+    <string name="libre_sample_interval_summary">Automatic follows what the source delivers; a value repeated for five minutes counts as 5 minutes. A change takes effect at once, with no restart. Libre 3 direct (Li3) stays at 5 minutes unless set to Always 1 minute.</string>
+    <string name="libre_sample_interval_auto">Automatic (follow the source)</string>
+    <string name="libre_sample_interval_one_minute">Always 1 minute</string>
+    <string name="libre_sample_interval_five_minutes">Always 5 minutes</string>
+    <string name="libre_sample_interval_detected_one_minute">Automatic, 1 minute detected</string>
+    <string name="libre_sample_interval_detected_five_minutes">Automatic, 5 minutes detected</string>
     <string name="summary_nsfollow_sample_period">Default: 5 min\nCurrent: %s</string>
     <string name="title_sample_period">Sample period</string>
     <string name="retrieve_blukon_history_summary">Retrieve missed history from BluCon device when reconnecting to sensor.</string>

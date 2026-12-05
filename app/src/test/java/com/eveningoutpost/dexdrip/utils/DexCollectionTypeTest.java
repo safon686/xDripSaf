@@ -22,6 +22,8 @@ public class DexCollectionTypeTest extends RobolectricTestWithConfig {
         Pref.removeItem("bridge_battery");
         Pref.removeItem("parakeet_battery");
         Pref.removeItem("dex_collection_method");
+        Pref.removeItem("Eversense_one_minute");
+        Pref.removeItem("engineering_mode");
     }
 
     @Before
@@ -60,6 +62,31 @@ public class DexCollectionTypeTest extends RobolectricTestWithConfig {
         Pref.setString(opt,"calibrate_glucose");
         assertWithMessage("calibrate glucose matches 2").that(DexCollectionType.isLibreOOPNonCalibratebleAlgorithm(DexCollectionType.LimiTTer)).isTrue();
 
+    }
+
+    // ===== getCollectorSamplePeriod =====================================================================================
+
+    /**
+     * The one-minute setting of the Inter-app broadcast is manual, so it needs engineering mode, and it is read at
+     * each use: a change is seen at once, without a restart.
+     */
+    @Test
+    public void getCollectorSamplePeriodReadsTheEversenseSettingAtEachUse() {
+        // :: Act & Verify
+        assertWithMessage("nothing set").that(DexCollectionType.getCollectorSamplePeriod(DexCollectionType.NSEmulator))
+                .isEqualTo(300_000L);
+
+        Pref.setBoolean("Eversense_one_minute", true);
+        assertWithMessage("one minute without engineering mode")
+                .that(DexCollectionType.getCollectorSamplePeriod(DexCollectionType.NSEmulator)).isEqualTo(300_000L);
+
+        Pref.setBoolean("engineering_mode", true);
+        assertWithMessage("one minute with engineering mode")
+                .that(DexCollectionType.getCollectorSamplePeriod(DexCollectionType.NSEmulator)).isEqualTo(60_000L);
+
+        Pref.setBoolean("Eversense_one_minute", false);
+        assertWithMessage("switched off again")
+                .that(DexCollectionType.getCollectorSamplePeriod(DexCollectionType.NSEmulator)).isEqualTo(300_000L);
     }
 
     // ===== getBestBridgeBatteryPercent ==================================================================================

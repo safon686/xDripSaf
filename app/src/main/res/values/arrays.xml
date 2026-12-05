@@ -62,6 +62,18 @@
         <item>MULTI_SENSOR_APP</item>
     </string-array>
 
+    <string-array name="LibreSampleIntervalEntries">
+        <item>@string/libre_sample_interval_auto</item>
+        <item>@string/libre_sample_interval_one_minute</item>
+        <item>@string/libre_sample_interval_five_minutes</item>
+    </string-array>
+
+    <string-array name="LibreSampleIntervalValues" translatable="false">
+        <item>auto</item>
+        <item>60</item>
+        <item>300</item>
+    </string-array>
+
      <string-array name="EnableStreamingMethods">
         <item>@string/enable_streaming_always_allow</item>
         <item>@string/enable_streaming_ask_each_time</item>
